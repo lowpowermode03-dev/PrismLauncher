@@ -67,3 +67,6 @@ flatbuild
 node_modules/
 dist/
 web/.vite/
+
+# TypeScript build info
+*.tsbuildinfo

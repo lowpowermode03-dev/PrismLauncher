@@ -196,6 +196,7 @@ export function App() {
             <Fact tone="ok" title="Loader metadata" body="Version manifest and Fabric/Quilt/Forge/NeoForge build lists are fetched through the API layer, with a bundled snapshot when offline." />
             <Fact tone="ok" title="Portable export" body="Every instance exports as a Prism-compatible .zip (instance.cfg, mmc-pack.json, mods/) that desktop Prism can import." />
             <Fact tone="warn" title="Launch pipeline" body="The console runs metadata resolution, memory and mod sanity checks for real, then stops at the JVM hand-off: browsers cannot start Java. Export and import to desktop to actually play." />
+            <Fact tone="ok" title="Launcher sources" body="The Java entry point (libraries/launcher) is converted to syntax-highlighted HTML by tools/java_to_html.py with Pygments, and is browsable from the console's hand-off — the closest a browser gets to running the game." />
             <Fact tone="warn" title="Accounts" body="Microsoft sign-in is delegated to the official page; no tokens are stored in the browser. Offline accounts get a deterministic UUID." />
           </div>
         </Modal>

@@ -1366,12 +1366,24 @@ a {
   gap: 4px;
 }
 
+@media (max-width: 860px) {
+  .java-split {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 .overview-grid {
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 }
 
 @media (max-width: 960px) {
-  .overview-grid {
+  @media (max-width: 860px) {
+  .java-split {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.overview-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }

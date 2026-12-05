@@ -5,6 +5,7 @@ import { bytes, memoryLabel } from "../lib/format";
 import { exportWholeState } from "../lib/exporter";
 import { ConfirmDialog, Modal, Segmented, Switch } from "../components/Ui";
 import { hydrateImportedState } from "../lib/importer";
+import { useJavaManifest } from "../components/JavaSourceViewer";
 
 export function SettingsScreen({ onAbout }: { onAbout: () => void }) {
   const { state, dispatch, pushToast } = useStore();
@@ -13,6 +14,7 @@ export function SettingsScreen({ onAbout }: { onAbout: () => void }) {
   const [importing, setImporting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [health, setHealth] = useState<{ ok: boolean; version?: string } | null>(null);
+  const { manifest: javaManifest } = useJavaManifest();
 
   useEffect(() => {
     fetch("/api/health")
@@ -174,6 +176,27 @@ export function SettingsScreen({ onAbout }: { onAbout: () => void }) {
               <Icon name="upload" size={14} />
               Import
             </button>
+          </div>
+          <div className="setting-row">
+            <div className="text">
+              <div className="title">Launcher sources</div>
+              <div className="desc">
+                {javaManifest
+                  ? `${javaManifest.files.length} Java files (${javaManifest.totalLines} lines) converted with Pygments ${javaManifest.style}.`
+                  : "Not generated in this build."}
+              </div>
+            </div>
+            <a
+              className="btn"
+              href="/java/index.html"
+              target="_blank"
+              rel="noreferrer"
+              aria-disabled={!javaManifest}
+              style={!javaManifest ? { pointerEvents: "none", opacity: 0.45 } : undefined}
+            >
+              <Icon name="external" size={14} />
+              Open index
+            </a>
           </div>
           <div className="setting-row">
             <div className="text">

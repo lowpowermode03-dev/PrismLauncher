@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism Launcher &mdash; Java launcher sources</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 32px; background: #1f1f1f; color: #f8f8f2;
+         font: 14px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: #a7a7a7; font-size: 12.5px; margin-bottom: 22px; }
+  table { border-collapse: collapse; width: 100%; max-width: 980px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #343434; }
+  th { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #9a9a9a; font-weight: 700; }
+  tr:hover td { background: #292929; }
+  a { color: #a68cff; text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 12px; }
+  .dim { color: #a7a7a7; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; color: #d6d6d6; }
+  footer { margin-top: 22px; color: #8d8d8d; font-size: 11.5px; max-width: 980px; }
+</style>
+</head>
+<body>
+  <h1>Prism Launcher &mdash; Java launcher sources</h1>
+  <div class="sub">27 files &middot; 2913 lines &middot; rendered with Pygments (monokai)</div>
+  <table>
+    <thead><tr><th>Type</th><th>Package</th><th>File</th><th class="num">Lines</th></tr></thead>
+    <tbody>
+      <tr><td><a href="legacy/net/minecraft/Launcher.html">Launcher</a></td><td class="mono">net.minecraft</td><td class="mono dim">Launcher.java</td><td class="num">220</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/LegacyFrame.html">LegacyFrame</a></td><td class="mono">org.prismlauncher.legacy</td><td class="mono dim">LegacyFrame.java</td><td class="num">190</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/LegacyLauncher.html">LegacyLauncher</a></td><td class="mono">org.prismlauncher.legacy</td><td class="mono dim">LegacyLauncher.java</td><td class="num">155</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/LegacyProxy.html">LegacyProxy</a></td><td class="mono">org.prismlauncher.legacy</td><td class="mono dim">LegacyProxy.java</td><td class="num">68</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/fix/online/Handler.html">Handler</a></td><td class="mono">org.prismlauncher.legacy.fix.online</td><td class="mono dim">Handler.java</td><td class="num">68</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/fix/online/OnlineFixes.html">OnlineFixes</a></td><td class="mono">org.prismlauncher.legacy.fix.online</td><td class="mono dim">OnlineFixes.java</td><td class="num">81</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/fix/online/OnlineModeFix.html">OnlineModeFix</a></td><td class="mono">org.prismlauncher.legacy.fix.online</td><td class="mono dim">OnlineModeFix.java</td><td class="num">66</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/fix/online/SkinFix.html">SkinFix</a></td><td class="mono">org.prismlauncher.legacy.fix.online</td><td class="mono dim">SkinFix.java</td><td class="num">179</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/Base64.html">Base64</a></td><td class="mono">org.prismlauncher.legacy.utils</td><td class="mono dim">Base64.java</td><td class="num">92</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/api/MojangApi.html">MojangApi</a></td><td class="mono">org.prismlauncher.legacy.utils.api</td><td class="mono dim">MojangApi.java</td><td class="num">98</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/api/Texture.html">Texture</a></td><td class="mono">org.prismlauncher.legacy.utils.api</td><td class="mono dim">Texture.java</td><td class="num">59</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/json/JsonParseException.html">JsonParseException</a></td><td class="mono">org.prismlauncher.legacy.utils.json</td><td class="mono dim">JsonParseException.java</td><td class="num">46</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/json/JsonParser.html">JsonParser</a></td><td class="mono">org.prismlauncher.legacy.utils.json</td><td class="mono dim">JsonParser.java</td><td class="num">408</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/url/ByteArrayUrlConnection.html">ByteArrayUrlConnection</a></td><td class="mono">org.prismlauncher.legacy.utils.url</td><td class="mono dim">ByteArrayUrlConnection.java</td><td class="num">68</td></tr>
+      <tr><td><a href="legacy/org/prismlauncher/legacy/utils/url/UrlUtils.html">UrlUtils</a></td><td class="mono">org.prismlauncher.legacy.utils.url</td><td class="mono dim">UrlUtils.java</td><td class="num">107</td></tr>
+      <tr><td><a href="org/prismlauncher/EntryPoint.html">EntryPoint</a></td><td class="mono">org.prismlauncher</td><td class="mono dim">EntryPoint.java</td><td class="num">180</td></tr>
+      <tr><td><a href="org/prismlauncher/SystemProperties.html">SystemProperties</a></td><td class="mono">org.prismlauncher</td><td class="mono dim">SystemProperties.java</td><td class="num">38</td></tr>
+      <tr><td><a href="org/prismlauncher/exception/ParameterNotFoundException.html">ParameterNotFoundException</a></td><td class="mono">org.prismlauncher.exception</td><td class="mono dim">ParameterNotFoundException.java</td><td class="num">46</td></tr>
+      <tr><td><a href="org/prismlauncher/exception/ParseException.html">ParseException</a></td><td class="mono">org.prismlauncher.exception</td><td class="mono dim">ParseException.java</td><td class="num">46</td></tr>
+      <tr><td><a href="org/prismlauncher/launcher/Launcher.html">Launcher</a></td><td class="mono">org.prismlauncher.launcher</td><td class="mono dim">Launcher.java</td><td class="num">42</td></tr>
+      <tr><td><a href="org/prismlauncher/launcher/impl/AbstractLauncher.html">AbstractLauncher</a></td><td class="mono">org.prismlauncher.launcher.impl</td><td class="mono dim">AbstractLauncher.java</td><td class="num">109</td></tr>
+      <tr><td><a href="org/prismlauncher/launcher/impl/StandardLauncher.html">StandardLauncher</a></td><td class="mono">org.prismlauncher.launcher.impl</td><td class="mono dim">StandardLauncher.java</td><td class="num">117</td></tr>
+      <tr><td><a href="org/prismlauncher/legacy/LegacyProxy.html">LegacyProxy</a></td><td class="mono">org.prismlauncher.legacy</td><td class="mono dim">LegacyProxy.java</td><td class="num">66</td></tr>
+      <tr><td><a href="org/prismlauncher/utils/Parameters.html">Parameters</a></td><td class="mono">org.prismlauncher.utils</td><td class="mono dim">Parameters.java</td><td class="num">114</td></tr>
+      <tr><td><a href="org/prismlauncher/utils/ReflectionUtils.html">ReflectionUtils</a></td><td class="mono">org.prismlauncher.utils</td><td class="mono dim">ReflectionUtils.java</td><td class="num">90</td></tr>
+      <tr><td><a href="org/prismlauncher/utils/logging/Level.html">Level</a></td><td class="mono">org.prismlauncher.utils.logging</td><td class="mono dim">Level.java</td><td class="num">58</td></tr>
+      <tr><td><a href="org/prismlauncher/utils/logging/Log.html">Log</a></td><td class="mono">org.prismlauncher.utils.logging</td><td class="mono dim">Log.java</td><td class="num">102</td></tr>
+    </tbody>
+  </table>
+  <footer>
+    These pages are generated from <code>libraries/launcher/**.java</code> by
+    <code>tools/java_to_html.py</code>. Prism Web serves them when you launch: a browser
+    cannot start a JVM, so it shows you the code the JVM would run instead.
+  </footer>
+  <style>pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #49483e }
+.highlight { background: #272822; color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #FF4689 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #66D9EF } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #A6E22E } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #A6E22E } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */</style>
+</body>
+</html>

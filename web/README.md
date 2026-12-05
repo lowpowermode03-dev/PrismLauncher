@@ -18,6 +18,7 @@ npm run dev          # http://0.0.0.0:4173 (UI + /api in one process)
 npm run build        # tsc + vite → dist/
 npm start            # serve dist/ and /api with zero deps (Node 18+)
 npm test             # vitest integration tests (needs `npm run dev` running)
+npm run java:html    # regenerate public/java/ (needs pygments; see below)
 ```
 
 ## What is ported
@@ -31,7 +32,8 @@ npm test             # vitest integration tests (needs `npm run dev` running)
 | Enable/disable/remove content | Per-file toggles and removal, size accounting |
 | Export instance | Real `.zip` with `instance.cfg`, `mmc-pack.json` and `mods/` manifests — importable by desktop Prism |
 | News, accounts, settings | Ported; Microsoft sign-in is delegated to the official page |
-| Launch | Pre-launch pipeline (metadata, libraries, memory + mod sanity checks) runs **in the browser** and ends at the JVM hand-off |
+| Launch | Pre-launch pipeline (metadata, libraries, memory + mod sanity checks) runs **in the browser** and ends at a code hand-off: the launcher's Java sources, converted to HTML |
+| `tools/java_to_html.py` | Pygments conversion of `libraries/launcher/**.java` → self-contained HTML pages + index + manifest (see below) |
 
 ### The one honest limitation
 
@@ -40,6 +42,33 @@ Instead the console resolves the version manifest, prints the real component
 list, the exact `-Xmx`/JVM flags, scans the installed mods for duplicates and
 memory traps, and then tells you to export to desktop. Everything it prints is
 derived from the instance — no canned log lines.
+
+## Launcher sources, converted to HTML
+
+`tools/java_to_html.py` is the generalised form of the classic one-file recipe
+(`convert_java_to_html("HelloWorld.java", "HelloWorld.html")`). It keeps that
+behaviour — a complete HTML document, monokai, line numbers — and adds
+directory mode plus an index/manifest:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install pygments     # once
+cd web && npm run java:html                                 # → web/public/java/
+```
+
+Output (committed so previews and CI don't need Python):
+
+```
+web/public/java/
+  index.html                  browsable table of all sources
+  manifest.json               { path, type, package, lines } per file
+  org/prismlauncher/…/*.html  27 files, 2913 lines
+  legacy/…                    the legacy 1.6-era launcher tree
+```
+
+In the app, **Instance → Console → “Run launcher code”** opens the converted
+sources in a sandboxed iframe at the JVM hand-off; Settings links to the full
+index. Regenerate whenever `libraries/launcher` changes — the test suite fails
+if the manifest and pages drift apart.
 
 ## Architecture
 
@@ -57,6 +86,7 @@ web/
       exporter.ts         Prism-compatible zip + JSON backups
       importer.ts         validated backup restore
     styles.css            design tokens, dark/light, responsive shell
+  public/java/            Pygments output (generated, committed)
   api/
     catalog.mjs           the only place that talks to Mojang/Modrinth/loaders
     fixtures/             offline snapshot + generator

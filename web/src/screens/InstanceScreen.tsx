@@ -12,6 +12,7 @@ import { useStore } from "../lib/store";
 import { downloadInstance } from "../lib/exporter";
 import type { InstalledResource, Instance, LoaderFlavour } from "../lib/types";
 import { ConfirmDialog, EmptyState, Modal, Switch, Tile } from "../components/Ui";
+import { JavaSourceViewer } from "../components/JavaSourceViewer";
 import type { LaunchController } from "../lib/launch";
 import { phaseLabel } from "../lib/launch";
 
@@ -43,6 +44,7 @@ export function InstanceScreen({
   const instance = state.instances.find((i) => i.id === instanceId);
   const [tab, setTab] = useState<Tab>(initialTab ?? "overview");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const sourcesRequested = useRef(false);
   const [resToRemove, setResToRemove] = useState<InstalledResource | null>(null);
 
   useEffect(() => {
@@ -191,6 +193,10 @@ export function InstanceScreen({
           onUpdate={update}
           onBrowse={onBrowse}
           onOpenConsole={() => setTab("console")}
+          onOpenSources={() => {
+            setTab("console");
+            sourcesRequested.current = true;
+          }}
         />
       )}
 
@@ -207,7 +213,14 @@ export function InstanceScreen({
       )}
 
       {tab === "console" && (
-        <ConsoleTab instance={instance} launch={launch} logs={logs} running={running} />
+        <ConsoleTab
+          instance={instance}
+          launch={launch}
+          logs={logs}
+          running={running}
+          openSources={sourcesRequested.current}
+          onSourcesShown={() => (sourcesRequested.current = false)}
+        />
       )}
 
       {tab === "settings" && (
@@ -276,11 +289,13 @@ function OverviewTab({
   onUpdate,
   onBrowse,
   onOpenConsole,
+  onOpenSources,
 }: {
   instance: Instance;
   onUpdate: (patch: Partial<Instance>) => void;
   onBrowse: (type: string, mc: string) => void;
   onOpenConsole: () => void;
+  onOpenSources: () => void;
 }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 16 }} className="overview-grid">
@@ -353,6 +368,28 @@ function OverviewTab({
           <button className="btn" style={{ marginTop: 10, width: "100%" }} onClick={onOpenConsole}>
             <Icon name="terminal" size={14} />
             Open console
+          </button>
+        </div>
+
+        <div
+          className="panel"
+          style={{
+            padding: 16,
+            background:
+              "linear-gradient(140deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 62%)",
+          }}
+        >
+          <div className="hstack" style={{ gap: 8, marginBottom: 6 }}>
+            <Icon name="terminal" size={15} />
+            <b style={{ fontSize: 12.5 }}>Launcher sources</b>
+          </div>
+          <p className="small muted" style={{ lineHeight: 1.55 }}>
+            The Java entry point the launcher would execute, converted to syntax-highlighted HTML by Pygments. A browser
+            can read the code — it just cannot start the JVM.
+          </p>
+          <button className="btn" style={{ marginTop: 10, width: "100%" }} onClick={onOpenSources}>
+            <Icon name="external" size={14} />
+            Browse 27 sources
           </button>
         </div>
       </div>
@@ -467,13 +504,27 @@ function ConsoleTab({
   launch,
   logs,
   running,
+  openSources,
+  onSourcesShown,
 }: {
   instance: Instance;
   launch: LaunchController;
   logs: { id: number; level: string; text: string }[];
   running: boolean;
+  openSources?: boolean;
+  onSourcesShown?: () => void;
 }) {
   const endRef = useRef<HTMLDivElement>(null);
+  const [handoff, setHandoff] = useState(false);
+  const [showSources, setShowSources] = useState(false);
+
+  useEffect(() => {
+    if (openSources) {
+      setHandoff(true);
+      setShowSources(true);
+      onSourcesShown?.();
+    }
+  }, [openSources, onSourcesShown]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
@@ -496,6 +547,10 @@ function ConsoleTab({
         <button className="btn" data-variant="primary" onClick={() => launch.launch(instance.id)} disabled={running}>
           <Icon name={running ? "refresh" : "play"} size={14} className={running ? "spin" : undefined} />
           {running ? "Launching…" : "Run pre-launch"}
+        </button>
+        <button className="btn" data-variant={handoff ? "primary" : undefined} onClick={() => setHandoff(true)}>
+          <Icon name="terminal" size={14} />
+          Run launcher code
         </button>
         <button className="btn" onClick={() => launch.clearLogs(instance.id)} disabled={!logs.length}>
           <Icon name="trash" size={14} />
@@ -553,10 +608,31 @@ function ConsoleTab({
           <div ref={endRef} />
         </div>
       </div>
-      <div className="hstack small muted" style={{ marginTop: 10, gap: 6 }}>
-        <Icon name="info" size={12} />
-        The web build runs Prism's metadata pipeline in the browser; actual game launch needs the desktop launcher (export the instance as .zip).
-      </div>
+      {handoff ? (
+        <div style={{ marginTop: 14 }}>
+          <div className="hstack" style={{ marginBottom: 8, gap: 8, flexWrap: "wrap" }}>
+            <span className="badge" data-tone="ok">
+              <span className="dot" />
+              Code hand-off
+            </span>
+            <span className="small muted">
+              A browser cannot start a JVM, so here is the launcher code the JVM would run — converted to HTML.
+            </span>
+            <div className="grow" />
+            <button className="btn" data-size="sm" onClick={() => setShowSources((v) => !v)}>
+              <Icon name={showSources ? "chevron-down" : "chevron-right"} size={13} />
+              {showSources ? "Hide sources" : "Show sources"}
+            </button>
+          </div>
+          {showSources && <JavaSourceViewer autoSelect="org/prismlauncher/EntryPoint.html" />}
+        </div>
+      ) : (
+        <div className="hstack small muted" style={{ marginTop: 10, gap: 6 }}>
+          <Icon name="info" size={12} />
+          The web build runs Prism's metadata pipeline in the browser; actual game launch needs the desktop launcher
+          (export the instance as .zip) — or press “Run launcher code” to read the sources it would execute.
+        </div>
+      )}
     </div>
   );
 }

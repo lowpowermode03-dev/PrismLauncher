@@ -4,6 +4,8 @@
  */
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import { instanceToZip, offlineUuid } from "../src/lib/exporter";
 import type { Instance } from "../src/lib/types";
 
@@ -102,5 +104,37 @@ describe("Prism-compatible export", () => {
     expect(offlineUuid("PrismPlayer")).toBe(offlineUuid("PrismPlayer"));
     expect(offlineUuid("PrismPlayer")).not.toBe(offlineUuid("Other"));
     expect(offlineUuid("PrismPlayer")).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  });
+});
+
+describe("Java → HTML conversion artifacts", () => {
+  const root = join(__dirname, "..", "public", "java");
+
+  it("ships a manifest describing every converted source", () => {
+    const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
+    expect(manifest.formatVersion).toBe(1);
+    expect(manifest.files.length).toBeGreaterThanOrEqual(20);
+    expect(manifest.totalLines).toBeGreaterThan(2000);
+    for (const f of manifest.files) {
+      expect(f.path.endsWith(".html")).toBe(true);
+      expect(existsSync(join(root, f.path))).toBe(true);
+    }
+  });
+
+  it("emits complete Pygments documents with line numbers and the monokai style", () => {
+    const html = readFileSync(join(root, "org/prismlauncher/EntryPoint.html"), "utf8");
+    expect(html.startsWith("<!DOCTYPE html")).toBe(true);
+    expect(html).toContain('class="highlight"');
+    expect(html).toContain("linenos");
+    expect(html).toContain("#272822");
+    // tokenised, so match the spans rather than raw source text
+    expect(html).toContain('<span class="kn">package</span>');
+    expect(html).toContain('<span class="nn">org.prismlauncher</span>');
+  });
+
+  it("indexes the sources as one browsable page", () => {
+    const index = readFileSync(join(root, "index.html"), "utf8");
+    expect(index).toContain("Prism Launcher");
+    expect(index).toContain("org/prismlauncher/EntryPoint.html");
   });
 });

@@ -64,6 +64,15 @@ describe("Prism Web", () => {
     await waitFor(() => expect(screen.getByText(/Libraries resolved/)).toBeTruthy(), { timeout: 8000 });
     await waitFor(() => expect(screen.getByText(/Environment check passed/)).toBeTruthy(), { timeout: 9000 });
     expect(screen.getByText(/The web build runs Prism's metadata pipeline/)).toBeTruthy();
+
+    // The JVM hand-off opens the converted launcher sources.
+    await user.click(screen.getByRole("button", { name: /Run launcher code/ }));
+    await waitFor(() => expect(screen.getByText(/Code hand-off/)).toBeTruthy());
+    await user.click(screen.getByRole("button", { name: /Show sources/ }));
+    await waitFor(() => {
+      const frame = document.querySelector("iframe[title$='source']") as HTMLIFrameElement | null;
+      expect(frame?.getAttribute("src")).toBe("/java/org/prismlauncher/EntryPoint.html");
+    });
   });
 
   it("browses the Modrinth catalogue and installs a mod into a matching instance", async () => {
