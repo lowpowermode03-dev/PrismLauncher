@@ -11,6 +11,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import { catalogApi } from "./api/catalog.mjs";
+import { createMcProxy } from "./lib/mcProxy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, "dist");
@@ -38,7 +39,27 @@ const MIME = {
 
 const api = catalogApi();
 
+/**
+ * Online play needs a TCP bridge, exactly like mcraft.fun: upstream's
+ * `server.js` mounts net-browserify on its own origin and rewrites /config.json
+ * so the client uses `defaultProxy: ""` (i.e. "this host"). We do the same with
+ * a dependency-free implementation (lib/mcProxy.mjs). `PRISM_MC_PROXY=0` turns
+ * it off and falls back to the static proxy list in public/play/config.json.
+ */
+const mcProxyEnabled = process.env.PRISM_MC_PROXY !== "0";
+const mcProxy = mcProxyEnabled
+  ? createMcProxy({
+      allowedPorts: process.env.PRISM_MC_PROXY_PORTS || undefined,
+      maxConnections: Number(process.env.PRISM_MC_PROXY_CONNECTIONS || 64),
+      log: process.env.PRISM_MC_PROXY_LOG === "1",
+    })
+  : null;
+
 const server = createServer(async (req, res) => {
+  // The game client's TCP bridge lives on this origin, so the browser guesses
+  // nothing: same host, same port, same TLS, no CORS.
+  if (mcProxy?.handleRequest(req, res)) return;
+
   api(req, res, async () => {
     try {
       const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
@@ -61,6 +82,16 @@ const server = createServer(async (req, res) => {
         res.statusCode = 404;
         res.setHeader("Content-Type", "text/plain; charset=utf-8");
         res.end("Prism Web is not built yet. Run `npm run build` first.");
+        return;
+      }
+
+      // Same trick as upstream: hand the client this origin as its proxy.
+      if (mcProxy && url.pathname === "/play/config.json") {
+        const config = JSON.parse(await readFile(filePath, "utf8"));
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache");
+        res.end(JSON.stringify({ ...config, defaultProxy: "" }));
         return;
       }
 
@@ -87,6 +118,14 @@ const server = createServer(async (req, res) => {
     }
   });
 });
+
+if (mcProxy) {
+  server.on("upgrade", (req, socket, head) => {
+    if (!mcProxy.handleUpgrade(req, socket, head)) {
+      socket.end("HTTP/1.1 404 Not Found\r\n\r\n");
+    }
+  });
+}
 
 server.listen(PORT, HOST, () => {
   console.log(`Prism Web listening on http://${HOST}:${PORT}`);

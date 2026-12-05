@@ -65,7 +65,13 @@ npm run dev        # then open http://localhost:4173/#/play
 
 It also accepts deep links — `#/play?server=play.example.net&version=26.3` — and
 every instance has a **Play in browser** button that opens the client on that
-instance's Minecraft version. Rebuilding the bundle (upstream commit, flags, the
+instance's Minecraft version.
+
+Joining an online server needs a WebSocket↔TCP bridge; the dev server and
+`server.mjs` both mount one on their own origin (`lib/mcProxy.mjs`, ~200 lines,
+no dependencies) and rewrite `/play/config.json` to `defaultProxy: ""`, which is
+how mcraft.fun does it upstream. So `npm run dev` → pick a server → it connects,
+with nothing to configure. Rebuilding the bundle (upstream commit, flags, the
 deliberate deviations from their release) is documented in
 [`docs/PLAY.md`](docs/PLAY.md); it is a generated artefact, never edit it by hand.
 
@@ -182,7 +188,9 @@ Why an API layer instead of calling Modrinth from the browser?
 ### Vercel
 
 `vercel.json` is committed: Vite preset, `dist` output, SPA rewrites and
-`api/v1/[...route].mjs` as the catalogue function. Link the project with the
+`api/v1/[...route].mjs` as the catalogue function, plus COOP/COEP headers scoped
+to `/play/*`. Online play on Vercel goes through the proxy list in
+`public/play/config.json`; for same-origin play, self-host. Link the project with the
 `web/` directory as the root:
 
 ```bash
@@ -194,6 +202,14 @@ cd web && vercel --prod
 ```bash
 npm ci && npm run build
 PORT=4173 HOST=0.0.0.0 node server.mjs
+```
+
+`server.mjs` also serves the in-browser game (`/play/`) and its TCP bridge
+(`/api/vm/net`), so a self-hosted deploy offers online play from the same origin.
+`PRISM_MC_PROXY=0` disables the bridge; `PRISM_MC_PROXY_PORTS` sets which
+destination ports it will dial (default: the four Minecraft ports). Vercel cannot
+run the bridge — serverless cannot hold a TCP tunnel — so there the client uses
+the static proxy list in `public/play/config.json`.
 ```
 
 The server binds `0.0.0.0`, serves hashed assets with immutable caching and
@@ -222,8 +238,10 @@ seed, terrain limits, sea level, face culling, break/place round-trips, raycast
 hits/misses, and the camera matrices landing in WebGPU's 0..1 clip space.
 `test/worldscreen.test.tsx` checks the screen's honest WebGPU-unavailable state.
 `test/play.test.tsx` covers the client launch URL (singleplayer vs server, seed,
-username, version), the embed itself, deep-link parsing and the empty-address
-guard. 81 tests across 9 files in total.
+username, proxy, version), the embed itself, deep-link parsing and the
+empty-address guard. `test/mcproxy.test.ts` runs the TCP bridge for real — a local
+echo server, a real HTTP handshake and real WebSocket frames — and checks the
+port allowlist, malformed requests and unknown tokens. 89 tests across 10 files.
 
 ```bash
 npm run dev     # terminal 1

@@ -1,29 +1,36 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
+// This file also loads for the `@vitest-environment node` suites (the TCP proxy),
+// so every DOM touch is guarded.
+const hasDom = typeof window !== "undefined" && typeof document !== "undefined";
+
 afterEach(() => {
+  if (!hasDom) return;
   cleanup();
   localStorage.clear();
   location.hash = "";
 });
 
-// jsdom lacks matchMedia; the theme provider calls it.
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }),
-});
+if (hasDom) {
+  // jsdom lacks matchMedia; the theme provider calls it.
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }),
+  });
 
-if (!window.HTMLElement.prototype.scrollIntoView) {
-  window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  if (!window.HTMLElement.prototype.scrollIntoView) {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+  }
 }
 
 // The dev server runs on :4173 during `npm test -- --api`; default to it.

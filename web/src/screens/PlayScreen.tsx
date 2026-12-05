@@ -38,6 +38,8 @@ export interface PlayOptions {
   version: string;
   username: string;
   seed: string;
+  /** WebSocket bridge for server play; empty = whatever config.json lists. */
+  proxy?: string;
 }
 
 export function buildClientUrl(opts: PlayOptions): string {
@@ -51,6 +53,7 @@ export function buildClientUrl(opts: PlayOptions): string {
     qs.set("ip", opts.server.trim());
     qs.set("autoConnect", "true");
     qs.set("lockConnect", "true");
+    if (opts.proxy?.trim()) qs.set("proxy", opts.proxy.trim());
   }
   return `${CLIENT_URL}?${qs.toString()}`;
 }
@@ -70,12 +73,15 @@ export function PlayScreen({
   );
   const [username, setUsername] = useState(activeAccount?.username ?? "PrismPlayer");
   const [seed, setSeed] = useState("");
+  const [proxy, setProxy] = useState("");
   const [launched, setLaunched] = useState(false);
   const [nonce, setNonce] = useState(0);
+  // null = not measured yet; the client needs this for its SharedArrayBuffer paths
+  const [isolated, setIsolated] = useState<boolean | null>(null);
 
   const url = useMemo(
-    () => buildClientUrl({ mode, server, version, username, seed }),
-    [mode, server, version, username, seed],
+    () => buildClientUrl({ mode, server, version, username, seed, proxy }),
+    [mode, server, version, username, seed, proxy],
   );
 
   const launch = () => {
@@ -135,6 +141,19 @@ export function PlayScreen({
             ))}
           </select>
 
+          {mode === "server" && (
+            <input
+              className="input"
+              style={{ maxWidth: 210 }}
+              placeholder="Proxy (wss://…, default automatic)"
+              value={proxy}
+              onChange={(e) => setProxy(e.target.value)}
+              aria-label="WebSocket proxy"
+              spellCheck={false}
+              title="Browsers cannot open TCP sockets, so the client needs a bridge. Left empty it uses this origin (server.mjs and the dev server both mount one at /api/vm/net); set it only to point at a different bridge."
+            />
+          )}
+
           <input
             className="input"
             style={{ maxWidth: 150 }}
@@ -159,12 +178,17 @@ export function PlayScreen({
             <span>
               Running the MIT <a href="https://github.com/zardoy/minecraft-web-client" target="_blank" rel="noreferrer">minecraft-web-client</a>{" "}
               (PrismarineJS) build in <span className="mono">/play</span>. Singleplayer generates and saves locally in this
-              browser. Joining an online server needs a WebSocket proxy — see{" "}
-              <span className="mono">web/docs/PLAY.md</span>.
+              browser; server sessions are bridged through <span className="mono">/api/vm/net</span> on this same origin
+              (see <span className="mono">web/docs/PLAY.md</span>).
             </span>
             <button className="btn" data-size="sm" onClick={() => setNonce((n) => n + 1)}>
               <Icon name="refresh" size={12} /> Reload
             </button>
+            {isolated !== null && (
+              <span className="badge" data-tone={isolated ? "ok" : "warn"} title="crossOriginIsolated inside the client: needed for its SharedArrayBuffer paths. If this says no, the host is dropping COOP/COEP.">
+                <span className="dot" /> {isolated ? "isolated" : "not isolated"}
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -176,6 +200,13 @@ export function PlayScreen({
             src={url}
             title="Minecraft web client"
             allow="fullscreen; pointer-lock; clipboard-write; gamepad; autoplay; microphone"
+            onLoad={(e) => {
+              try {
+                setIsolated(Boolean(e.currentTarget.contentWindow?.crossOriginIsolated));
+              } catch {
+                setIsolated(false);
+              }
+            }}
             style={{ display: "block", width: "100%", height: "min(74vh, 820px)", border: 0, background: "#000" }}
           />
         </div>

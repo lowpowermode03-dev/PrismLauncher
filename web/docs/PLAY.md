@@ -15,29 +15,50 @@ launcher, so `npm run dev` and `npm start` both give you a playable page.
 | Worlds | generated in-browser, saved to IndexedDB, offline-capable |
 | Licence | MIT, full text at [`public/play/LICENSE.txt`](../public/play/LICENSE.txt) |
 
-## What works, and what needs a proxy
+## Online servers: the same bridge mcraft.fun runs
 
-A browser cannot open a raw TCP socket, so the client reaches a server through a
-WebSocket bridge (upstream ships `server.js`, a `net-browserify` endpoint):
+A browser cannot open a raw TCP socket, so a Minecraft session has to be tunnelled
+over WebSocket. That is the whole difference between "it loads" and "it connects":
+[`mcraft.fun`](https://mcraft.fun) is not magic — it is upstream's `server.js`,
+which mounts a `net-browserify` bridge on its own origin and rewrites
+`/config.json` to `defaultProxy: ""` so the client talks to the same host it was
+loaded from.
 
-* **Singleplayer** — no network needed. World generation, saving and loading all
-  happen locally in the tab.
-* **Online servers** — needs a proxy. The shipped
-  [`public/play/config.json`](../public/play/config.json) lists upstream's public
-  proxies (`proxy.mcraft.fun` and friends); replace `defaultProxy` /
-  `defaultProxies` with your own before deploying anything real. Run your own with
-  upstream's `server.js` (Node + `express`, `compression`, `cors`, `net-browserify`):
+Prism Web does exactly that, with no server framework at all:
 
-  ```sh
-  node server.js --prod --timeout 10000   # then set defaultProxy to that origin
-  ```
+| Piece | Where |
+| --- | --- |
+| Bridge (HTTP handshake + WebSocket↔TCP, RFC 6455 in ~200 lines) | `lib/mcProxy.mjs` |
+| Mounted in production | `server.mjs` → `/api/vm/net/connect`, `/api/vm/net/socket` |
+| Mounted in dev | `vite.config.ts` (same paths, so localhost behaves like prod) |
+| Client told to use it | `/play/config.json` is rewritten with `defaultProxy: ""` |
 
-  Vercel's serverless runtime cannot host this — WebSockets to arbitrary TCP
-  targets are out of scope for it. That is why the *launcher* deploys anywhere but
-  the *online-server* part of the game needs a small always-on host.
-* **Accounts** — offline-mode usernames by default. Online-mode sessions need a
-  real Microsoft login flow, which upstream does not implement; join servers with
-  `online-mode=false`, or supply your own proxy that handles auth.
+```sh
+npm run dev                  # dev bridge on :4173
+npm run build && npm start   # production bridge on :4173
+PRISM_MC_PROXY=0 npm start   # bridge off: fall back to the static proxy list
+PRISM_MC_PROXY_PORTS=25565,25566,19132,19133   # default allowlist
+PRISM_MC_PROXY_PORTS='*'     # any port (only on a network you trust)
+PRISM_MC_PROXY_CONNECTIONS=64
+PRISM_MC_PROXY_LOG=1
+```
+
+Because the allowlist defaults to the Minecraft ports, a public deployment is not
+an open relay. Server sessions still need the *server* to be reachable from
+wherever this app runs, which is why a laptop-style deploy works better than a
+serverless one.
+
+**Vercel** can serve everything else (launcher, `/play` bundle, API), but it
+cannot host this bridge: serverless functions do not keep WebSocket/TCP tunnels
+alive. There the static `config.json` is served unchanged, so the client uses the
+public proxies upstream lists (`proxy.mcraft.fun`, …). Point it at your own bridge
+first if you do not want a third party in the loop.
+
+* **Singleplayer** — no network needed at all. World generation, saving and
+  loading happen locally in the tab.
+* **Accounts** — offline-mode usernames. Online-mode sessions need a real
+  Microsoft login flow, which upstream does not implement; join servers with
+  `online-mode=false`, or supply a bridge that handles auth.
 
 ## Cross-origin isolation
 

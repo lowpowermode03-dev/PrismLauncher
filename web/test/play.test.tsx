@@ -26,6 +26,20 @@ describe("web client launch URL", () => {
     expect(q.get("seed")).toBeNull();
   });
 
+  it("passes an explicit proxy through", () => {
+    const q = new URLSearchParams(
+      buildClientUrl({ mode: "server", server: "mc.example.net", version: "26.3", username: "Alex", seed: "", proxy: " wss://proxy.example/w " }).split("?")[1],
+    );
+    expect(q.get("proxy")).toBe("wss://proxy.example/w");
+  });
+
+  it("leaves the proxy alone when it is blank", () => {
+    const q = new URLSearchParams(
+      buildClientUrl({ mode: "server", server: "mc.example.net", version: "26.3", username: "Alex", seed: "", proxy: "   " }).split("?")[1],
+    );
+    expect(q.get("proxy")).toBeNull();
+  });
+
   it("only sends the username when there is one", () => {
     const q = new URLSearchParams(
       buildClientUrl({ mode: "singleplayer", server: "", version: "26.3", username: "", seed: "" }).split("?")[1],
