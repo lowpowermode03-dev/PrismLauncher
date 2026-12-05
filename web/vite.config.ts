@@ -15,7 +15,11 @@ import { catalogApi } from "./api/catalog.mjs";
  */
 const playIsolationHeaders = (): Connect.NextHandleFunction => (req, res, next) => {
   const { url = "" } = req as unknown as { url?: string };
-  if (url.startsWith("/play/")) {
+  // /play and /play/ must boot the client, not the launcher SPA.
+  if (url === "/play" || url === "/play/") {
+    (req as unknown as { url: string }).url = "/play/index.html";
+  }
+  if (url.startsWith("/play/") || url === "/play") {
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
     res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");

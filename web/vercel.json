@@ -10,6 +10,10 @@
       "destination": "/api/health.mjs"
     },
     {
+      "source": "/play/",
+      "destination": "/play/index.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
