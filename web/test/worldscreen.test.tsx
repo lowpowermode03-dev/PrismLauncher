@@ -7,7 +7,8 @@ describe("World preview screen", () => {
   it("renders the preview chrome and points at the Rust renderer", () => {
     render(<WorldScreen seed={1337} />);
     expect(screen.getByText("World preview")).toBeTruthy();
-    expect(screen.getByText(/Rust \+ wgpu world renderer over WebGPU/)).toBeTruthy();
+    expect(screen.getByText(/Rust \+ wgpu renderer over WebGPU/)).toBeTruthy();
+    expect(screen.getByLabelText("World seed")).toBeTruthy();
     // Honest labelling: it is a preview, not Minecraft.
     expect(screen.getByText(/not Minecraft/)).toBeTruthy();
   });

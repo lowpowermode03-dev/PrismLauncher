@@ -1,36 +1,69 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../lib/Icons";
-import { createRenderer, webgpuSupported, type RendererHandle, type RendererStats } from "../lib/renderer";
-import { BLOCK_COLORS, BLOCK_NAMES, GRASS, SNOW, STONE, WOOD, SAND, LEAVES } from "../lib/world";
+import {
+  createRenderer,
+  webgpuSupported,
+  type RendererHandle,
+  type RendererStats,
+} from "../lib/renderer";
+import {
+  BLOCK_COLORS,
+  BLOCK_NAMES,
+  BUILDABLE,
+  GRASS,
+  WORLD_SEED,
+} from "../lib/world";
+import { clearWorldSave, loadWorldSave, savedSeeds, saveWorld } from "../lib/worldSave";
 
-const HOTBAR = [GRASS, STONE, WOOD, SAND, LEAVES, SNOW];
+const HOTBAR = BUILDABLE;
+const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
 
-const KEYS: Record<string, string> = {
-  KeyW: "forward",
-  ArrowUp: "forward",
-  KeyS: "back",
-  ArrowDown: "back",
-  KeyA: "left",
-  ArrowLeft: "left",
-  KeyD: "right",
-  ArrowRight: "right",
-};
-
-export function WorldScreen({ seed = 1337 }: { seed?: number }) {
+export function WorldScreen({ seed: seedProp = WORLD_SEED }: { seed?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<RendererHandle | null>(null);
+  const [seed, setSeed] = useState(seedProp);
+  const [generation, setGeneration] = useState(0); // bump to rebuild the world
   const [status, setStatus] = useState<"loading" | "ready" | "unsupported" | "error">("loading");
   const [error, setError] = useState<string>("");
   const [stats, setStats] = useState<RendererStats | null>(null);
-  const [selected, setSelected] = useState(HOTBAR[0]);
+  const [selected, setSelected] = useState<number>(GRASS);
   const [locked, setLocked] = useState(false);
   const [hud, setHud] = useState(true);
+  const [seedInput, setSeedInput] = useState(String(seedProp));
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string>("");
+
   const held = useRef(new Set<string>());
-  const mouse = useRef({ dx: 0, dy: 0, wheel: 0 });
+  const mouse = useRef({ dx: 0, dy: 0 });
   const dragging = useRef(false);
+  const saveTimer = useRef<number | null>(null);
+  const dirty = useRef(false);
 
   const supported = useMemo(webgpuSupported, []);
+  const priorSave = useMemo(() => (supported ? loadWorldSave(seed) : null), [seed, supported]);
+  const otherSeeds = useMemo(() => (supported ? savedSeeds() : []), [supported, savedAt]);
 
+  const persist = useCallback(() => {
+    const renderer = rendererRef.current;
+    if (!renderer) return;
+    if (saveWorld(seed, renderer.edits(), renderer.player())) {
+      setSavedAt(new Date().toISOString());
+    }
+    dirty.current = false;
+  }, [seed]);
+
+  const markDirty = useCallback(() => {
+    dirty.current = true;
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(persist, 900);
+  }, [persist]);
+
+  const notify = useCallback((message: string) => {
+    setFlash(message);
+    window.setTimeout(() => setFlash(""), 1600);
+  }, []);
+
+  /* ------------------------------------------------------------------ setup */
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -45,13 +78,14 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
     }
 
     setStatus("loading");
-    createRenderer(canvas, { seed })
+    createRenderer(canvas, { seed, edits: priorSave?.edits ?? [] })
       .then((renderer) => {
         if (disposed) {
           renderer.dispose();
           return;
         }
         rendererRef.current = renderer;
+        if (priorSave?.player) renderer.restorePlayer(priorSave.player);
         setStatus("ready");
 
         const resize = () => {
@@ -65,17 +99,16 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
         let frames = 0;
         let statAt = performance.now();
         const loop = (now: number) => {
-          const dt = Math.min((now - last) / 1000, 0.1);
+          const dt = (now - last) / 1000;
           last = now;
           const k = held.current;
-          const forward = (k.has("forward") ? 1 : 0) - (k.has("back") ? 1 : 0);
-          const strafe = (k.has("right") ? 1 : 0) - (k.has("left") ? 1 : 0);
-          const fly = (k.has("up") ? 1 : 0) - (k.has("down") ? 1 : 0);
           renderer.frame({
             dt,
-            forward,
-            strafe,
-            fly,
+            forward: (k.has("forward") ? 1 : 0) - (k.has("back") ? 1 : 0),
+            strafe: (k.has("right") ? 1 : 0) - (k.has("left") ? 1 : 0),
+            jump: k.has("jump"),
+            sneak: k.has("sneak"),
+            fly: k.has("fly"),
             sprint: k.has("sprint"),
             mouseDx: mouse.current.dx,
             mouseDy: mouse.current.dy,
@@ -88,6 +121,7 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
             setStats({ ...renderer.stats(), fps: Math.round((frames * 1000) / (now - statAt)) });
             frames = 0;
             statAt = now;
+            if (dirty.current) persist();
           }
           raf = requestAnimationFrame(loop);
         };
@@ -95,6 +129,7 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
 
         cleanup = () => {
           window.removeEventListener("resize", resize);
+          persist();
         };
       })
       .catch((err: Error) => {
@@ -110,16 +145,14 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
       rendererRef.current?.dispose();
       rendererRef.current = null;
     };
-  }, [seed, supported]);
+  }, [seed, generation, supported, persist, priorSave]);
 
-  // Pointer lock: click the canvas to capture the mouse.
+  /* ------------------------------------------------------- pointer + wheel */
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const onLockChange = () => setLocked(document.pointerLockElement === canvas);
     const onMove = (e: MouseEvent) => {
-      // Pointer lock is the good path; drag-to-look is the fallback for
-      // sandboxed iframes where the browser refuses to lock the pointer.
       if (document.pointerLockElement !== canvas && !dragging.current) return;
       mouse.current.dx += e.movementX;
       mouse.current.dy += e.movementY;
@@ -133,7 +166,7 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
     const onWheel = (e: WheelEvent) => {
       if (document.pointerLockElement !== canvas) return;
       e.preventDefault();
-      const i = HOTBAR.indexOf(selected);
+      const i = HOTBAR.indexOf(selected as (typeof HOTBAR)[number]);
       const next = (i + (e.deltaY > 0 ? 1 : -1) + HOTBAR.length) % HOTBAR.length;
       setSelected(HOTBAR[next]);
     };
@@ -151,39 +184,68 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
     };
   }, [selected]);
 
-  // Keyboard + mouse buttons.
+  /* ---------------------------------------------------------------- input */
   useEffect(() => {
+    const movement: Record<string, string> = {
+      KeyW: "forward",
+      ArrowUp: "forward",
+      KeyS: "back",
+      ArrowDown: "back",
+      KeyA: "left",
+      ArrowLeft: "left",
+      KeyD: "right",
+      ArrowRight: "right",
+    };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "KeyE" || e.code === "KeyF") return;
-      const action = KEYS[e.code];
+      const action = movement[e.code];
       if (action) held.current.add(action);
       if (e.code === "Space") {
         e.preventDefault();
-        held.current.add("up");
+        held.current.add("jump");
       }
       if (e.code === "ShiftLeft" || e.code === "ShiftRight") held.current.add("sprint");
-      if (e.code === "ControlLeft") held.current.add("down");
-      if (e.code === "KeyH") setHud((v) => !v);
-      if (/^Digit[1-6]$/.test(e.code)) setSelected(HOTBAR[Number(e.code.slice(5)) - 1]);
-      if (e.code === "KeyQ" || e.code === "Escape") {
-        document.exitPointerLock?.();
+      if (e.code === "ControlLeft" || e.code === "KeyC") held.current.add("sneak");
+      if (e.code === "KeyF") {
+        held.current.has("fly") ? held.current.delete("fly") : held.current.add("fly");
       }
+      if (e.code === "KeyH") setHud((v) => !v);
+      if (e.code === "KeyR") {
+        rendererRef.current?.respawn();
+        notify("Respawned at spawn");
+      }
+      const digit = DIGITS.indexOf(e.code);
+      if (digit >= 0) setSelected(HOTBAR[digit]);
+      if (e.code === "Escape") document.exitPointerLock?.();
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      const action = KEYS[e.code];
+      const action = movement[e.code];
       if (action) held.current.delete(action);
-      if (e.code === "Space") held.current.delete("up");
+      if (e.code === "Space") held.current.delete("jump");
       if (e.code === "ShiftLeft" || e.code === "ShiftRight") held.current.delete("sprint");
-      if (e.code === "ControlLeft") held.current.delete("down");
+      if (e.code === "ControlLeft" || e.code === "KeyC") held.current.delete("sneak");
     };
     const onClick = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvasRef.current) return;
-      // Only act once the pointer is captured, so the "click to play" click
-      // does not also punch a hole in the ground.
-      if (e.button === 0) rendererRef.current?.breakBlock();
-      if (e.button === 2) rendererRef.current?.placeBlock(selected);
+      const renderer = rendererRef.current;
+      if (!renderer) return;
+      if (e.button === 0) {
+        if (renderer.breakBlock()) {
+          markDirty();
+          notify("Block broken");
+        }
+      }
+      if (e.button === 2) {
+        if (renderer.placeBlock(selected)) {
+          markDirty();
+          notify(`Placed ${BLOCK_NAMES[selected]}`);
+        } else {
+          notify("No space to build there");
+        }
+      }
     };
-    const onContext = (e: Event) => e.preventDefault();
+    const onContext = (e: Event) => {
+      if (document.pointerLockElement === canvasRef.current) e.preventDefault();
+    };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("mousedown", onClick);
@@ -194,11 +256,57 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
       window.removeEventListener("mousedown", onClick);
       window.removeEventListener("contextmenu", onContext);
     };
-  }, [selected]);
+  }, [selected, markDirty, notify]);
+
+  /* ------------------------------------------------------------- lifecycle */
+  useEffect(() => {
+    const onHide = () => {
+      if (dirty.current) persist();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+      if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    };
+  }, [persist]);
 
   const enter = useCallback(() => {
     canvasRef.current?.requestPointerLock?.();
   }, []);
+
+  const regenerate = (next: number) => {
+    if (!Number.isFinite(next)) return;
+    rendererRef.current?.dispose();
+    rendererRef.current = null;
+    setSeed(next);
+    setSeedInput(String(next));
+    setGeneration((g) => g + 1);
+    setSavedAt(null);
+  };
+
+  const resetWorld = () => {
+    clearWorldSave(seed);
+    setSavedAt(null);
+    regenerate(seed);
+    notify("World reset to the seed");
+  };
+
+  const screenshot = () => {
+    const url = rendererRef.current?.screenshot?.();
+    if (!url) {
+      notify("This backend can't capture a screenshot");
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `prism-world-${seed}-${Date.now()}.png`;
+    a.click();
+    notify("Screenshot saved");
+  };
+
+  const target = stats?.target ?? "—";
 
   return (
     <div className="content-inner" data-wide="true" style={{ paddingBottom: 8 }}>
@@ -206,7 +314,8 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
         <div>
           <h2 style={{ fontSize: 19, fontWeight: 720, letterSpacing: "-0.02em" }}>World preview</h2>
           <p className="small muted" style={{ marginTop: 2 }}>
-            Rust + wgpu world renderer over WebGPU · seed {seed}
+            Rust + wgpu renderer over WebGPU · seed {seed}
+            {savedAt ? ` · saved ${new Date(savedAt).toLocaleTimeString()}` : ""}
           </p>
         </div>
         <div className="grow" />
@@ -214,8 +323,16 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
           <span className="dot" />
           {status === "ready" ? (stats?.backend === "wasm" ? "Rust / wgpu" : "TS / WebGPU") : status}
         </span>
-        <button className="btn" data-size="sm" onClick={() => setHud((v) => !v)}>
+        <button className="btn" data-size="sm" onClick={screenshot} disabled={status !== "ready"}>
           <Icon name="monitor" size={13} />
+          Screenshot
+        </button>
+        <button className="btn" data-size="sm" onClick={resetWorld} disabled={status !== "ready"}>
+          <Icon name="refresh" size={13} />
+          Reset world
+        </button>
+        <button className="btn" data-size="sm" onClick={() => setHud((v) => !v)}>
+          <Icon name="info" size={13} />
           {hud ? "Hide HUD" : "Show HUD"}
         </button>
       </div>
@@ -233,7 +350,13 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
         <canvas
           ref={canvasRef}
           onClick={enter}
-          style={{ display: "block", width: "100%", height: "min(62vh, 620px)", outline: "none", cursor: locked ? "none" : "pointer" }}
+          style={{
+            display: "block",
+            width: "100%",
+            height: "min(62vh, 620px)",
+            outline: "none",
+            cursor: locked ? "none" : "pointer",
+          }}
           tabIndex={0}
           aria-label="World preview canvas"
         />
@@ -251,11 +374,17 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
           >
             <div
               className="panel"
-              style={{ padding: "14px 18px", textAlign: "center", background: "color-mix(in srgb, var(--surface) 88%, transparent)", backdropFilter: "blur(8px)" }}
+              style={{
+                padding: "14px 18px",
+                textAlign: "center",
+                background: "color-mix(in srgb, var(--surface) 88%, transparent)",
+                backdropFilter: "blur(8px)",
+              }}
             >
               <div style={{ fontSize: 13.5, fontWeight: 680 }}>Click to look around</div>
               <div className="small muted" style={{ marginTop: 4 }}>
-                WASD move · Space/Ctrl fly · Shift sprint · LMB break · RMB place · 1–6 / wheel block · Esc release
+                WASD walk · Space jump · Shift sprint · Ctrl sneak · F fly · LMB break · RMB place ·
+                1–0 or wheel block · R respawn · H HUD · Esc release
               </div>
               <div className="small muted" style={{ marginTop: 2, opacity: 0.7 }}>
                 No pointer lock here? Drag to look instead.
@@ -287,17 +416,29 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
           <>
             <div
               className="mono"
-              style={{ position: "absolute", left: 12, top: 12, fontSize: 11, lineHeight: 1.7, color: "#d7e3f4", textShadow: "0 1px 2px #000" }}
+              style={{
+                position: "absolute",
+                left: 12,
+                top: 12,
+                fontSize: 11,
+                lineHeight: 1.7,
+                color: "#d7e3f4",
+                textShadow: "0 1px 2px #000",
+              }}
             >
               <div>
                 {stats?.backend === "wasm" ? "rust/wgpu" : "ts/webgpu"} · {stats?.fps ?? 0} fps
               </div>
-              <div>{stats?.triangles.toLocaleString() ?? 0} tris · {stats?.drawCalls ?? 0} draw</div>
               <div>
-                xyz {stats ? stats.camera.map((n) => n.toFixed(1)).join(" ") : "—"}
+                {stats?.triangles.toLocaleString() ?? 0} tris · {stats?.drawCalls ?? 0} chunks drawn
               </div>
-              <div style={{ opacity: 0.75 }}>{stats?.blocks}</div>
+              <div>xyz {stats ? stats.camera.map((n) => n.toFixed(1)).join(" ") : "—"}</div>
+              <div style={{ opacity: 0.8 }}>
+                {stats?.flying ? "flying" : stats?.onGround ? "on ground" : "falling"} · {target}
+              </div>
+              <div style={{ opacity: 0.6 }}>{stats?.edits ?? 0} blocks changed</div>
             </div>
+
             <div
               style={{
                 position: "absolute",
@@ -316,11 +457,12 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
                 <button
                   key={id}
                   onClick={() => setSelected(id)}
-                  title={`${BLOCK_NAMES[id]} (${i + 1})`}
+                  title={`${BLOCK_NAMES[id]} (${i === 9 ? 0 : i + 1})`}
                   aria-label={BLOCK_NAMES[id]}
+                  aria-pressed={selected === id}
                   style={{
-                    width: 34,
-                    height: 34,
+                    width: 32,
+                    height: 32,
                     borderRadius: 8,
                     border: `2px solid ${selected === id ? "#fff" : "transparent"}`,
                     background: `rgb(${BLOCK_COLORS[id].map((c) => Math.round(c * 255)).join(" ")})`,
@@ -329,6 +471,23 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
                 />
               ))}
             </div>
+
+            {flash && (
+              <div
+                className="small"
+                style={{
+                  position: "absolute",
+                  right: 12,
+                  top: 12,
+                  padding: "5px 10px",
+                  borderRadius: 8,
+                  background: "rgb(12 14 22 / 0.7)",
+                  color: "#e6ecf8",
+                }}
+              >
+                {flash}
+              </div>
+            )}
           </>
         )}
 
@@ -361,12 +520,44 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
         )}
       </div>
 
-      <div className="hstack small muted" style={{ marginTop: 10, gap: 8, flexWrap: "wrap" }}>
-        <Icon name="info" size={12} />
-        <span>
-          This is a <b>world preview</b>, not Minecraft: generated terrain, break/place and a first-person camera, no mobs, no
-          survival, no network play. The renderer lives in <span className="mono">web/renderer</span> (Rust, wgpu/WebGPU);
-          the TypeScript backend mirrors it so the preview runs before the wasm is built.
+      <div className="hstack" style={{ marginTop: 10, gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <input
+          className="input"
+          style={{ maxWidth: 150 }}
+          value={seedInput}
+          onChange={(e) => setSeedInput(e.target.value.replace(/[^0-9-]/g, ""))}
+          aria-label="World seed"
+          inputMode="numeric"
+        />
+        <button className="btn" data-size="sm" onClick={() => regenerate(Number(seedInput))}>
+          <Icon name="refresh" size={13} />
+          Load seed
+        </button>
+        {otherSeeds.length > 0 && (
+          <label className="hstack small muted" style={{ gap: 6 }}>
+            Saved worlds
+            <select
+              className="input"
+              style={{ maxWidth: 190 }}
+              value={otherSeeds.some((s) => s.seed === seed) ? seed : ""}
+              onChange={(e) => e.target.value && regenerate(Number(e.target.value))}
+              aria-label="Saved worlds"
+            >
+              <option value="">Choose…</option>
+              {otherSeeds.map((s) => (
+                <option key={s.seed} value={s.seed}>
+                  seed {s.seed} · {s.blocks} blocks
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="grow" />
+        <span className="small muted" style={{ maxWidth: 620 }}>
+          <Icon name="info" size={12} /> A <b>world preview</b>, not Minecraft: generated terrain, walking, jumping,
+          breaking and placing, saved locally per seed. No mobs, survival or network play — and it cannot load
+          instance mods, which are JVM bytecode. The renderer lives in <span className="mono">web/renderer</span>{" "}
+          (Rust, wgpu/WebGPU); the TypeScript backend mirrors it so the preview runs before the wasm is built.
         </span>
       </div>
     </div>

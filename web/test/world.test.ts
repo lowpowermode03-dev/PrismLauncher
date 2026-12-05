@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   AIR,
+  BLOCK_COLORS,
+  BLOCK_NAMES,
+  BUILDABLE,
   CHUNK_H,
   CHUNK_W,
   GRASS,
@@ -193,5 +196,65 @@ describe("camera projection (WebGPU conventions)", () => {
     const looking = apply(viewProjection([0, 10, 0], 0, 0.3, 1), [0, 10, -20]);
     expect(level.y / level.w).toBeCloseTo(0, 4);
     expect(looking.y / looking.w).toBeLessThan(-0.1);
+  });
+});
+
+describe("chunked meshing and saved edits", () => {
+  it("meshes each chunk independently, matching a whole-world mesh", () => {
+    const world = new World(1337);
+    const whole = world.mesh();
+    const parts: Float32Array[] = [];
+    for (const chunk of world.chunks) parts.push(world.meshChunkAt(chunk.cx, chunk.cz));
+    const total = parts.reduce((n, p) => n + p.length, 0);
+    expect(total).toBe(whole.length);
+
+    const first = world.chunks[0];
+    const single = world.meshChunkAt(first.cx, first.cz);
+    expect(Array.from(whole.slice(0, single.length))).toEqual(Array.from(single));
+  });
+
+  it("records only player edits, and replays them onto a fresh world", () => {
+    const world = new World(1337);
+    expect(world.editCount).toBe(0);
+    expect(world.savedEdits()).toEqual([]);
+
+    const h = world.surfaceHeight(2, 2);
+    expect(world.breakBlock(2, h, 2)).toBe(true);
+    // Somewhere guaranteed empty above the terrain.
+    let placeY = h + 1;
+    while (placeY < CHUNK_H && world.blockAt(2, placeY, 2) !== AIR) placeY++;
+    expect(world.placeBlock(2, placeY, 2, STONE)).toBe(true);
+
+    const edits = world.savedEdits();
+    expect(edits).toHaveLength(2);
+
+    const replay = new World(1337);
+    replay.applyEdits(edits);
+    expect(replay.blockAt(2, h, 2)).toBe(AIR);
+    expect(replay.blockAt(2, placeY, 2)).toBe(STONE);
+    // Replayed edits are not themselves "new" edits to save.
+    expect(replay.editCount).toBe(0);
+  });
+
+  it("finds the chunks a block touches, including seams", () => {
+    const world = new World(1337);
+    expect(world.chunksTouching(5, 5)).toEqual([{ cx: 0, cz: 0 }]);
+    expect(world.chunksTouching(0, 5)).toEqual([
+      { cx: 0, cz: 0 },
+      { cx: -1, cz: 0 },
+    ]);
+    expect(world.chunksTouching(16, 16)).toEqual([
+      { cx: 1, cz: 1 },
+      { cx: 0, cz: 1 },
+      { cx: 1, cz: 0 },
+    ]);
+  });
+
+  it("has a colour and a name for every buildable block", () => {
+    for (const id of BUILDABLE) {
+      expect(BLOCK_COLORS[id]).toBeDefined();
+      expect(BLOCK_NAMES[id]).toBeTruthy();
+    }
+    expect(new Set(BUILDABLE).size).toBe(BUILDABLE.length);
   });
 });

@@ -13,6 +13,7 @@
 use glam::{Mat4, Vec3};
 
 pub mod mesh;
+pub mod player;
 
 // The GPU path is browser-only: `wgpu`'s canvas surface and `wasm-bindgen`
 // only exist on wasm32. Everything above (world gen, meshing, camera, picking)
@@ -23,6 +24,7 @@ pub mod render;
 mod wasm;
 
 pub use mesh::{World, CHUNK_H, CHUNK_W, VIEW_RADIUS};
+pub use player::Player;
 #[cfg(target_arch = "wasm32")]
 pub use render::Renderer;
 
@@ -73,6 +75,59 @@ impl Camera {
             self.yaw += std::f32::consts::TAU;
         }
     }
+}
+
+/// Voxel DDA that also reports the face it entered, so callers can place a
+/// block against it. Water is not pickable (mirrors `pick_block_face` in
+/// `web/src/lib/world.ts`).
+pub fn pick_block_face(
+    world: &World,
+    origin: Vec3,
+    dir: Vec3,
+    max_distance: f32,
+) -> Option<((i32, i32, i32), (i32, i32, i32))> {
+    let dir = dir.normalize();
+    let mut cell = (origin.x.floor() as i32, origin.y.floor() as i32, origin.z.floor() as i32);
+    let step = (dir.x.signum() as i32, dir.y.signum() as i32, dir.z.signum() as i32);
+    let inv = Vec3::new(
+        if dir.x.abs() < 1e-6 { f32::INFINITY } else { 1.0 / dir.x.abs() },
+        if dir.y.abs() < 1e-6 { f32::INFINITY } else { 1.0 / dir.y.abs() },
+        if dir.z.abs() < 1e-6 { f32::INFINITY } else { 1.0 / dir.z.abs() },
+    );
+    let boundary = |p: f32, s: i32| if s > 0 { p.floor() + 1.0 - p } else { p - p.floor() };
+    let mut t_max = Vec3::new(
+        boundary(origin.x, step.0) * inv.x,
+        boundary(origin.y, step.1) * inv.y,
+        boundary(origin.z, step.2) * inv.z,
+    );
+    let mut normal = (0, 0, 0);
+    let mut t = 0.0;
+    for _ in 0..256 {
+        if t > max_distance {
+            break;
+        }
+        let id = world.block_at(cell.0, cell.1, cell.2);
+        if id != mesh::BLOCK_AIR && id != mesh::BLOCK_WATER {
+            return Some((cell, normal));
+        }
+        if t_max.x < t_max.y && t_max.x < t_max.z {
+            cell.0 += step.0;
+            normal = (-step.0, 0, 0);
+            t = t_max.x;
+            t_max.x += inv.x;
+        } else if t_max.y < t_max.z {
+            cell.1 += step.1;
+            normal = (0, -step.1, 0);
+            t = t_max.y;
+            t_max.y += inv.y;
+        } else {
+            cell.2 += step.2;
+            normal = (0, 0, -step.2);
+            t = t_max.z;
+            t_max.z += inv.z;
+        }
+    }
+    None
 }
 
 /// Voxel DDA raycast — the same idea as the vanilla block picker.
@@ -180,15 +235,28 @@ mod tests {
     }
 
     #[test]
+    fn picking_reports_the_face_it_entered() {
+        let mut world = World::generate(1337);
+        let (x, z, h) = (4, 4, mesh::surface_height(&World::generate(1337), 4, 4));
+        for y in (h + 2)..=(h + 4) {
+            world.place_block(6, y, 4, mesh::BLOCK_STONE);
+        }
+        let hit = pick_block_face(&world, Vec3::new(4.5, h as f32 + 3.5, 4.5), Vec3::X, 8.0);
+        let ((bx, _, _), normal) = hit.expect("wall in the way");
+        assert_eq!(bx, 6);
+        assert_eq!(normal, (-1, 0, 0), "ray entered the -X face");
+    }
+
+    #[test]
     fn every_palette_entry_is_a_distinct_colour() {
-        let ids = 1..=8u8;
+        let ids = 1..=11u8;
         let mut seen: Vec<[f32; 3]> = Vec::new();
         for id in ids {
             let c = mesh::color_of(id);
             assert!(!seen.contains(&c), "duplicate colour for block {id}");
             seen.push(c);
         }
-        assert_eq!(seen.len(), 8);
+        assert_eq!(seen.len(), 11);
         assert_eq!(mesh::color_of(mesh::BLOCK_AIR), [0.5, 0.5, 0.5]);
     }
 }

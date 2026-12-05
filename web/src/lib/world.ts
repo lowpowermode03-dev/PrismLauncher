@@ -4,6 +4,9 @@
  * so both backends produce identical geometry for a given seed.
  */
 
+/** Default world seed used by the preview and the instance worlds. */
+export const WORLD_SEED = 1337;
+
 export const CHUNK_W = 16;
 export const CHUNK_H = 16;
 export const VIEW_RADIUS = 4;
@@ -19,6 +22,9 @@ export const WOOD = 5;
 export const LEAVES = 6;
 export const WATER = 7;
 export const SNOW = 8;
+export const COBBLE = 9;
+export const PLANKS = 10;
+export const BRICK = 11;
 
 export const BLOCK_NAMES: Record<number, string> = {
   [GRASS]: "Grass",
@@ -29,6 +35,9 @@ export const BLOCK_NAMES: Record<number, string> = {
   [LEAVES]: "Leaves",
   [WATER]: "Water",
   [SNOW]: "Snow",
+  [COBBLE]: "Cobblestone",
+  [PLANKS]: "Oak planks",
+  [BRICK]: "Bricks",
 };
 
 /** sRGB palette; kept in sync with the WGSL in renderer/src/render.rs. */
@@ -41,7 +50,15 @@ export const BLOCK_COLORS: Record<number, [number, number, number]> = {
   [LEAVES]: [0.22, 0.48, 0.22],
   [WATER]: [0.22, 0.45, 0.78],
   [SNOW]: [0.93, 0.95, 0.98],
+  [COBBLE]: [0.42, 0.42, 0.44],
+  [PLANKS]: [0.72, 0.58, 0.36],
+  [BRICK]: [0.6, 0.32, 0.28],
 };
+
+/** Blocks a player can build with (the hotbar palette). */
+export const BUILDABLE = [GRASS, DIRT, STONE, COBBLE, PLANKS, WOOD, LEAVES, SAND, SNOW, BRICK] as const;
+
+export type BlockEdit = [number, number, number, number];
 
 function hash2(x: number, z: number, seed: number): number {
   let h = (Math.imul(x, 0x27d4_eb2d) ^ Math.imul(z, 0x1656_67b1) ^ seed) >>> 0;
@@ -81,12 +98,34 @@ function fbm(x: number, z: number, seed: number): number {
 
 export class World {
   readonly chunks: { cx: number; cz: number; blocks: Uint8Array }[] = [];
+  /** Every block the player changed, keyed "x,y,z": what gets saved. */
+  private readonly edits = new Map<string, number>();
+
   constructor(readonly seed: number) {
     for (let cz = -VIEW_RADIUS; cz <= VIEW_RADIUS; cz++) {
       for (let cx = -VIEW_RADIUS; cx <= VIEW_RADIUS; cx++) {
         this.chunks.push(generateChunk(cx, cz, seed));
       }
     }
+  }
+
+  /** Re-apply saved edits (from localStorage) on top of a fresh world. */
+  applyEdits(edits: readonly BlockEdit[]) {
+    for (const [x, y, z, id] of edits) {
+      this.write(x, y, z, id);
+    }
+  }
+
+  /** The edits themselves, for persistence. */
+  savedEdits(): BlockEdit[] {
+    return [...this.edits.entries()].map(([key, id]) => {
+      const [x, y, z] = key.split(",").map(Number);
+      return [x, y, z, id] as BlockEdit;
+    });
+  }
+
+  get editCount(): number {
+    return this.edits.size;
   }
 
   chunk(cx: number, cz: number) {
@@ -103,6 +142,13 @@ export class World {
   }
 
   setBlock(wx: number, wy: number, wz: number, id: number): boolean {
+    if (!this.write(wx, wy, wz, id)) return false;
+    this.edits.set(`${wx},${wy},${wz}`, id);
+    return true;
+  }
+
+  /** Write without recording an edit (used for restoring saves). */
+  private write(wx: number, wy: number, wz: number, id: number): boolean {
     if (wy < 0 || wy >= CHUNK_H) return false;
     const chunk = this.chunk(Math.floor(wx / CHUNK_W), Math.floor(wz / CHUNK_W));
     if (!chunk) return false;
@@ -130,42 +176,66 @@ export class World {
     return 0;
   }
 
-  /** Build interleaved vertices: pos3, normal3, color3, shade1 (10 floats). */
-  mesh(): Float32Array {
-    const out: number[] = [];
-    const FACES: { n: [number, number, number]; corners: [number, number, number][]; shade: number }[] = [
-      { n: [0, 1, 0], corners: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], shade: 1 },
-      { n: [0, -1, 0], corners: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], shade: 0.55 },
-      { n: [1, 0, 0], corners: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], shade: 0.75 },
-      { n: [-1, 0, 0], corners: [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]], shade: 0.75 },
-      { n: [0, 0, 1], corners: [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]], shade: 0.85 },
-      { n: [0, 0, -1], corners: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]], shade: 0.65 },
-    ];
+  /** Chunks touching (wx, wz) — one, or four when the block sits on a seam. */
+  chunksTouching(wx: number, wz: number): { cx: number; cz: number }[] {
+    const cx = Math.floor(wx / CHUNK_W);
+    const cz = Math.floor(wz / CHUNK_W);
+    const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
+    const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
+    const out = [{ cx, cz }];
+    if (lx === 0) out.push({ cx: cx - 1, cz });
+    if (lx === CHUNK_W - 1) out.push({ cx: cx + 1, cz });
+    if (lz === 0) out.push({ cx, cz: cz - 1 });
+    if (lz === CHUNK_W - 1) out.push({ cx, cz: cz + 1 });
+    return out;
+  }
 
+  /** Build one chunk's interleaved vertices: pos3, normal3, color3, shade1. */
+  meshChunkAt(cx: number, cz: number): Float32Array {
+   	const chunk = this.chunk(cx, cz);
+    return chunk ? this.meshChunk(chunk) : new Float32Array(0);
+  }
+
+  mesh(): Float32Array {
+    const parts: Float32Array[] = [];
+    let total = 0;
     for (const chunk of this.chunks) {
-      const ox = chunk.cx * CHUNK_W;
-      const oz = chunk.cz * CHUNK_W;
-      for (let y = 0; y < CHUNK_H; y++) {
-        for (let z = 0; z < CHUNK_W; z++) {
-          for (let x = 0; x < CHUNK_W; x++) {
-            const id = chunk.blocks[(y * CHUNK_W + z) * CHUNK_W + x];
-            if (id === AIR) continue;
-            const wx = ox + x;
-            const wz = oz + z;
-            const color = BLOCK_COLORS[id] ?? [0.5, 0.5, 0.5];
-            for (const face of FACES) {
-              const nb = this.blockAt(wx + face.n[0], y + face.n[1], wz + face.n[2]);
-              if (nb !== AIR && !(nb === WATER && id !== WATER)) continue;
-              const quad = face.corners.map((c) => [wx + c[0], y + c[1], wz + c[2]]);
-              for (const idx of [0, 1, 2, 0, 2, 3]) {
-                const p = quad[idx];
-                out.push(
-                  p[0], p[1], p[2],
-                  face.n[0], face.n[1], face.n[2],
-                  color[0], color[1], color[2],
-                  face.shade,
-                );
-              }
+      const part = this.meshChunk(chunk);
+      parts.push(part);
+      total += part.length;
+    }
+    const out = new Float32Array(total);
+    let at = 0;
+    for (const part of parts) {
+      out.set(part, at);
+      at += part.length;
+    }
+    return out;
+  }
+
+  private meshChunk(chunk: { cx: number; cz: number; blocks: Uint8Array }): Float32Array {
+    const out: number[] = [];
+    const ox = chunk.cx * CHUNK_W;
+    const oz = chunk.cz * CHUNK_W;
+    for (let y = 0; y < CHUNK_H; y++) {
+      for (let z = 0; z < CHUNK_W; z++) {
+        for (let x = 0; x < CHUNK_W; x++) {
+          const id = chunk.blocks[(y * CHUNK_W + z) * CHUNK_W + x];
+          if (id === AIR) continue;
+          const wx = ox + x;
+          const wz = oz + z;
+          const color = BLOCK_COLORS[id] ?? [0.5, 0.5, 0.5];
+          for (const face of FACES) {
+            const nb = this.blockAt(wx + face.n[0], y + face.n[1], wz + face.n[2]);
+            if (nb !== AIR && !(nb === WATER && id !== WATER)) continue;
+            for (const idx of [0, 1, 2, 0, 2, 3]) {
+              const c = face.corners[idx];
+              out.push(
+                wx + c[0], y + c[1], wz + c[2],
+                face.n[0], face.n[1], face.n[2],
+                color[0], color[1], color[2],
+                face.shade,
+              );
             }
           }
         }
@@ -174,6 +244,15 @@ export class World {
     return new Float32Array(out);
   }
 }
+
+const FACES: { n: [number, number, number]; corners: [number, number, number][]; shade: number }[] = [
+  { n: [0, 1, 0], corners: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], shade: 1 },
+  { n: [0, -1, 0], corners: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], shade: 0.55 },
+  { n: [1, 0, 0], corners: [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], shade: 0.75 },
+  { n: [-1, 0, 0], corners: [[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]], shade: 0.75 },
+  { n: [0, 0, 1], corners: [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]], shade: 0.85 },
+  { n: [0, 0, -1], corners: [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]], shade: 0.65 },
+];
 
 function generateChunk(cx: number, cz: number, seed: number) {
   const blocks = new Uint8Array(CHUNK_W * CHUNK_H * CHUNK_W);
@@ -235,7 +314,70 @@ function generateChunk(cx: number, cz: number, seed: number) {
   return { cx, cz, blocks };
 }
 
-/** Voxel DDA, mirroring `pick_block` in renderer/src/lib.rs. */
+export interface BlockHit {
+  block: [number, number, number];
+  /** Face normal of the entered side — where to place the next block. */
+  normal: [number, number, number];
+}
+
+/**
+ * Voxel DDA with the entry face, mirroring `pick_block_face` in
+ * `renderer/src/lib.rs`. Returns null when nothing solid is within reach.
+ */
+export function pickBlockFace(
+  world: World,
+  origin: [number, number, number],
+  dir: [number, number, number],
+  maxDistance = 6,
+): BlockHit | null {
+  const len = Math.hypot(...dir) || 1;
+  const d: [number, number, number] = [dir[0] / len, dir[1] / len, dir[2] / len];
+  const cell: [number, number, number] = [Math.floor(origin[0]), Math.floor(origin[1]), Math.floor(origin[2])];
+  const step: [number, number, number] = [Math.sign(d[0]), Math.sign(d[1]), Math.sign(d[2])];
+  const inv: [number, number, number] = [
+    Math.abs(d[0]) < 1e-6 ? Infinity : 1 / Math.abs(d[0]),
+    Math.abs(d[1]) < 1e-6 ? Infinity : 1 / Math.abs(d[1]),
+    Math.abs(d[2]) < 1e-6 ? Infinity : 1 / Math.abs(d[2]),
+  ];
+  const boundary = (p: number, s: number) => (s > 0 ? Math.floor(p) + 1 - p : p - Math.floor(p));
+  const tMax: [number, number, number] = [
+    boundary(origin[0], step[0]) * inv[0],
+    boundary(origin[1], step[1]) * inv[1],
+    boundary(origin[2], step[2]) * inv[2],
+  ];
+  const normal: [number, number, number] = [0, 0, 0];
+
+  let t = 0;
+  for (let guard = 0; guard < 256 && t <= maxDistance; guard++) {
+    const id = world.blockAt(cell[0], cell[1], cell[2]);
+    if (id !== AIR && id !== WATER) return { block: [...cell], normal };
+    if (tMax[0] < tMax[1] && tMax[0] < tMax[2]) {
+      cell[0] += step[0];
+      normal[0] = -step[0];
+      normal[1] = 0;
+      normal[2] = 0;
+      t = tMax[0];
+      tMax[0] += inv[0];
+    } else if (tMax[1] < tMax[2]) {
+      cell[1] += step[1];
+      normal[0] = 0;
+      normal[1] = -step[1];
+      normal[2] = 0;
+      t = tMax[1];
+      tMax[1] += inv[1];
+    } else {
+      cell[2] += step[2];
+      normal[0] = 0;
+      normal[1] = 0;
+      normal[2] = -step[2];
+      t = tMax[2];
+      tMax[2] += inv[2];
+    }
+  }
+  return null;
+}
+
+/** Voxel DDA, mirroring `pick_block` in `renderer/src/lib.rs`. */
 export function pickBlock(
   world: World,
   origin: [number, number, number],

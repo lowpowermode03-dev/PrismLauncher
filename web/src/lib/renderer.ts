@@ -3,16 +3,16 @@
  *
  *  1. "wasm"  — the Rust/wgpu crate in `web/renderer` (WebGPU, WGSL shader).
  *     Used automatically when `public/wasm/prism_renderer.js` exists, i.e.
- *     after `npm run wasm:build` + `npm run wasm:copy`.
- *  2. "webgpu" — a dependency-free WebGPU fallback written in TS, same world
- *     generator (`world.ts`), same palette and face shading. Runs when the
- *     wasm bundle is absent but the browser has `navigator.gpu`.
+ *     after `npm run wasm:build`.
+ *  2. "webgpu" — a dependency-free WebGPU backend written in TS, same world
+ *     generator (`world.ts`), same palette, same physics (`player.ts`).
  *
- * If neither is available the caller shows a "WebGPU unavailable" panel —
- * there is deliberately no canvas2d/fake fallback: the panel is honest about
- * it instead of pretending to render.
+ * Both expose the same tiny API so the React layer never has to care, and both
+ * keep one vertex buffer per chunk so breaking a block re-meshes ~9 ms of work
+ * instead of the whole 9×9 world.
  */
-import { BLOCK_COLORS, World, pickBlock } from "./world";
+import { Player, type PlayerInput, type PlayerSnapshot } from "./player";
+import { BLOCK_COLORS, World, pickBlockFace, type BlockEdit } from "./world";
 
 export type Backend = "wasm" | "webgpu";
 
@@ -21,8 +21,11 @@ export interface RendererStats {
   fps: number;
   triangles: number;
   camera: [number, number, number];
-  blocks: string;
+  target: string;
   drawCalls: number;
+  onGround: boolean;
+  flying: boolean;
+  edits: number;
 }
 
 export interface FrameInput {
@@ -31,7 +34,9 @@ export interface FrameInput {
   strafe: number;
   mouseDx: number;
   mouseDy: number;
-  fly: number;
+  jump: boolean;
+  sneak: boolean;
+  fly: boolean;
   sprint: boolean;
 }
 
@@ -43,6 +48,14 @@ export interface RendererHandle {
   stats(): RendererStats;
   resize(width: number, height: number): void;
   dispose(): void;
+  /** Player state for saving / HUD. */
+  player(): PlayerSnapshot;
+  restorePlayer(snapshot: Partial<PlayerSnapshot>): void;
+  respawn(): void;
+  /** Saved block edits, so a build survives a reload. */
+  edits(): BlockEdit[];
+  /** PNG data URL of the current frame, or null if the backend can't. */
+  screenshot(): string | null;
 }
 
 const FOV = (70 * Math.PI) / 180;
@@ -54,17 +67,11 @@ const SKY: [number, number, number] = [0.55, 0.72, 0.92];
 /* Camera + matrices (column-major, WebGPU clip space z in 0..1)               */
 /* -------------------------------------------------------------------------- */
 
-interface Camera {
-  pos: [number, number, number];
-  yaw: number;
-  pitch: number;
-}
-
-function forwardOf(cam: Camera): [number, number, number] {
+function forwardOf(yaw: number, pitch: number): [number, number, number] {
   return [
-    -Math.sin(cam.yaw) * Math.cos(cam.pitch),
-    Math.sin(cam.pitch),
-    -Math.cos(cam.yaw) * Math.cos(cam.pitch),
+    -Math.sin(yaw) * Math.cos(pitch),
+    Math.sin(pitch),
+    -Math.cos(yaw) * Math.cos(pitch),
   ];
 }
 
@@ -80,18 +87,6 @@ function perspective(fovY: number, aspect: number): Float32Array {
   return m;
 }
 
-function lookAt(eye: number[], target: number[], up: number[]): Float32Array {
-  const z = norm(sub(eye, target));
-  const x = norm(cross(up, z));
-  const y = cross(z, x);
-  return new Float32Array([
-    x[0], y[0], z[0], 0,
-    x[1], y[1], z[1], 0,
-    x[2], y[2], z[2], 0,
-    -dot(x, eye), -dot(y, eye), -dot(z, eye), 1,
-  ]);
-}
-
 const sub = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: number[], b: number[]) => [
@@ -104,6 +99,18 @@ const norm = (a: number[]) => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 
+function lookAt(eye: number[], target: number[], up: number[]): Float32Array {
+  const z = norm(sub(eye, target));
+  const x = norm(cross(up, z));
+  const y = cross(z, x);
+  return new Float32Array([
+    x[0], y[0], z[0], 0,
+    x[1], y[1], z[1], 0,
+    x[2], y[2], z[2], 0,
+    -dot(x, eye), -dot(y, eye), -dot(z, eye), 1,
+  ]);
+}
+
 /**
  * Camera matrices as WebGPU wants them: column-major, clip-space z in 0..1
  * (`Mat4::perspective_rh`, not the OpenGL -1..1 variant). Exported so the
@@ -115,7 +122,7 @@ export function viewProjection(
   pitch: number,
   aspect: number,
 ): Float32Array {
-  const fwd = forwardOf({ pos, yaw, pitch });
+  const fwd = forwardOf(yaw, pitch);
   const proj = perspective(FOV, Math.max(aspect, 0.05));
   const view = lookAt(pos, [pos[0] + fwd[0], pos[1] + fwd[1], pos[2] + fwd[2]], [0, 1, 0]);
   return multiply(proj, view);
@@ -191,22 +198,27 @@ class WebGpuBackend implements RendererHandle {
   private pipeline!: GPURenderPipeline;
   private uniformBuffer!: GPUBuffer;
   private bindGroup!: GPUBindGroup;
-  private vertexBuffer: GPUBuffer | null = null;
-  private vertexCount = 0;
+  private chunks = new Map<string, { buffer: GPUBuffer | null; count: number }>();
   private depth: GPUTexture | null = null;
-  private camera: Camera = { pos: [8, 18, 8], yaw: 0, pitch: -0.18 };
+  private avatar: Player;
   private world: World;
   private frames = 0;
   private fpsAt = 0;
   private fps = 0;
 
-  private constructor(private canvas: HTMLCanvasElement, seed: number) {
+  private constructor(private canvas: HTMLCanvasElement, private seed: number, edits: BlockEdit[] = []) {
     this.world = new World(seed);
-    this.camera.pos[1] = this.world.surfaceHeight(8, 8) + 3.2;
+    this.world.applyEdits(edits);
+    this.avatar = new Player();
+    this.avatar.teleportToSurface(this.world, 8, 8);
   }
 
-  static async create(canvas: HTMLCanvasElement, seed = 1337): Promise<WebGpuBackend> {
-    const backend = new WebGpuBackend(canvas, seed);
+  static async create(
+    canvas: HTMLCanvasElement,
+    seed = 1337,
+    edits: BlockEdit[] = [],
+  ): Promise<WebGpuBackend> {
+    const backend = new WebGpuBackend(canvas, seed, edits);
     await backend.init();
     return backend;
   }
@@ -272,19 +284,42 @@ class WebGpuBackend implements RendererHandle {
       },
     });
 
-    this.uploadMesh();
+    this.uploadAll();
     this.resize(this.canvas.width, this.canvas.height);
   }
 
-  private uploadMesh() {
-    const mesh = this.world.mesh();
-    this.vertexCount = mesh.length / FLOATS_PER_VERTEX;
-    this.vertexBuffer?.destroy();
-    this.vertexBuffer = this.device.createBuffer({
-      size: Math.max(mesh.byteLength, 4),
-      usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-    });
-    this.device.queue.writeBuffer(this.vertexBuffer, 0, mesh.buffer as ArrayBuffer, mesh.byteOffset, mesh.byteLength);
+  private uploadChunk(cx: number, cz: number) {
+    const key = `${cx},${cz}`;
+    const mesh = this.world.meshChunkAt(cx, cz);
+    const existing = this.chunks.get(key);
+    const count = mesh.length / FLOATS_PER_VERTEX;
+    if (count === 0) {
+      existing?.buffer?.destroy();
+      this.chunks.set(key, { buffer: null, count: 0 });
+      return;
+    }
+    const needed = Math.max(mesh.byteLength, 4);
+    let buffer = existing?.buffer ?? null;
+    if (!buffer || buffer.size < needed) {
+      buffer?.destroy();
+      buffer = this.device.createBuffer({
+        size: needed + 4096,
+        usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+      });
+    }
+    this.device.queue.writeBuffer(buffer, 0, mesh.buffer as ArrayBuffer, mesh.byteOffset, mesh.byteLength);
+    this.chunks.set(key, { buffer, count });
+  }
+
+  private uploadAll() {
+    for (const chunk of this.world.chunks) this.uploadChunk(chunk.cx, chunk.cz);
+  }
+
+  /** Re-mesh the chunks a block at (wx, wz) belongs to, plus seams. */
+  private remeshAround(wx: number, wz: number) {
+    for (const { cx, cz } of this.world.chunksTouching(wx, wz)) {
+      if (this.world.chunk(cx, cz)) this.uploadChunk(cx, cz);
+    }
   }
 
   resize(width: number, height: number) {
@@ -300,28 +335,30 @@ class WebGpuBackend implements RendererHandle {
   }
 
   frame(input: FrameInput) {
-    const cam = this.camera;
-    if (input.mouseDx || input.mouseDy) {
-      cam.yaw -= input.mouseDx * 0.0022;
-      cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch - input.mouseDy * 0.0022));
-    }
-    const speed = (input.sprint ? 11 : 6.2) * Math.min(input.dt, 0.1);
-    const fwd = forwardOf(cam);
-    const flat = norm([fwd[0], 0, fwd[2]]);
-    const right = [-flat[2], 0, flat[0]];
-    if (input.forward || input.strafe) {
-      cam.pos[0] += (flat[0] * input.forward + right[0] * input.strafe) * speed;
-      cam.pos[2] += (flat[2] * input.forward + right[2] * input.strafe) * speed;
-    }
-    if (input.fly) cam.pos[1] += input.fly * speed;
-    const floor = this.world.surfaceHeight(Math.floor(cam.pos[0]), Math.floor(cam.pos[2])) + 1.75;
-    if (cam.pos[1] < floor) cam.pos[1] = floor;
+    if (input.mouseDx || input.mouseDy) this.avatar.look(input.mouseDx, input.mouseDy);
 
-    const vp = viewProjection(cam.pos, cam.yaw, cam.pitch, this.canvas.width / Math.max(1, this.canvas.height));
+    const physics: PlayerInput = {
+      forward: input.forward,
+      strafe: input.strafe,
+      jump: input.jump,
+      sneak: input.sneak,
+      fly: input.fly,
+      sprint: input.sprint,
+      dt: input.dt,
+    };
+    this.avatar.update(this.world, physics);
+
+    const eye = this.avatar.eye();
+    const vp = viewProjection(
+      eye,
+      this.avatar.yaw,
+      this.avatar.pitch,
+      this.canvas.width / Math.max(1, this.canvas.height),
+    );
 
     const uniforms = new Float32Array(24);
     uniforms.set(vp, 0);
-    uniforms.set([...cam.pos, 1], 16);
+    uniforms.set([...eye, 1], 16);
     uniforms.set([0.35, 0.86, 0.38, 0.35], 20);
     this.device.queue.writeBuffer(
       this.uniformBuffer,
@@ -350,11 +387,12 @@ class WebGpuBackend implements RendererHandle {
           }
         : undefined,
     });
-    if (this.vertexBuffer && this.vertexCount) {
-      pass.setPipeline(this.pipeline);
-      pass.setBindGroup(0, this.bindGroup);
-      pass.setVertexBuffer(0, this.vertexBuffer);
-      pass.draw(this.vertexCount);
+    pass.setPipeline(this.pipeline);
+    pass.setBindGroup(0, this.bindGroup);
+    for (const { buffer, count } of this.chunks.values()) {
+      if (!buffer || count === 0) continue;
+      pass.setVertexBuffer(0, buffer);
+      pass.draw(count);
     }
     pass.end();
     this.device.queue.submit([encoder.finish()]);
@@ -369,39 +407,83 @@ class WebGpuBackend implements RendererHandle {
   }
 
   breakBlock(): boolean {
-    const fwd = forwardOf(this.camera);
-    const hit = pickBlock(this.world, this.camera.pos, fwd, 6);
+    const hit = pickBlockFace(this.world, this.avatar.eye(), this.avatar.forward(), 6);
     if (!hit) return false;
-    if (!this.world.breakBlock(hit[0], hit[1], hit[2])) return false;
-    this.uploadMesh();
+    if (!this.world.breakBlock(hit.block[0], hit.block[1], hit.block[2])) return false;
+    this.remeshAround(hit.block[0], hit.block[2]);
     return true;
   }
 
   placeBlock(id: number): boolean {
-    const fwd = forwardOf(this.camera);
-    const hit = pickBlock(this.world, this.camera.pos, fwd, 6);
+    const hit = pickBlockFace(this.world, this.avatar.eye(), this.avatar.forward(), 6);
     if (!hit) return false;
-    // Place on the face the ray entered from.
-    const target: [number, number, number] = [hit[0], hit[1] + 1, hit[2]];
-    if (!this.world.placeBlock(target[0], target[1], target[2], id)) return false;
-    this.uploadMesh();
+    const [x, y, z] = [hit.block[0] + hit.normal[0], hit.block[1] + hit.normal[1], hit.block[2] + hit.normal[2]];
+    // Never build inside the player.
+    const feet = this.avatar.pos;
+    const inside =
+      x === Math.floor(feet[0]) &&
+      z === Math.floor(feet[2]) &&
+      (y === Math.floor(feet[1]) || y === Math.floor(feet[1] + 1));
+    if (inside) return false;
+    if (!this.world.placeBlock(x, y, z, id)) return false;
+    this.remeshAround(x, z);
     return true;
   }
 
   stats(): RendererStats {
-    const hit = pickBlock(this.world, this.camera.pos, forwardOf(this.camera), 6);
+    const hit = pickBlockFace(this.world, this.avatar.eye(), this.avatar.forward(), 6);
+    const eye = this.avatar.eye();
+    let draws = 0;
+    let tris = 0;
+    let edits = 0;
+    for (const { buffer, count } of this.chunks.values()) {
+      if (!buffer || count === 0) continue;
+      draws++;
+      tris += count / 3;
+    }
+    edits = this.world.editCount;
     return {
       backend: this.backend,
       fps: this.fps,
-      triangles: Math.floor(this.vertexCount / 3),
-      camera: [...this.camera.pos] as [number, number, number],
-      blocks: hit ? `looking at ${hit.join(", ")}` : "looking at nothing",
-      drawCalls: this.vertexCount ? 1 : 0,
+      triangles: Math.round(tris),
+      camera: [...eye] as [number, number, number],
+      target: hit ? `block ${hit.block.join(", ")}` : "nothing in reach",
+      drawCalls: draws,
+      onGround: this.avatar.onGround,
+      flying: this.avatar.flying,
+      edits,
     };
   }
 
+  player(): PlayerSnapshot {
+    return this.avatar.snapshot();
+  }
+
+  restorePlayer(snapshot: Partial<PlayerSnapshot>) {
+    this.avatar.restore(snapshot);
+  }
+
+  respawn() {
+    this.avatar.teleportToSurface(this.world, 8, 8);
+    this.avatar.yaw = 0;
+    this.avatar.pitch = -0.12;
+  }
+
+  edits(): BlockEdit[] {
+    return this.world.savedEdits();
+  }
+
+  screenshot(): string | null {
+    try {
+      return this.canvas.toDataURL("image/png");
+    } catch {
+      return null;
+    }
+  }
+
   dispose() {
-    this.vertexBuffer?.destroy();
+    for (const { buffer } of this.chunks.values()) buffer?.destroy();
+    this.chunks.clear();
     this.depth?.destroy();
     this.uniformBuffer.destroy();
   }
@@ -413,7 +495,9 @@ class WebGpuBackend implements RendererHandle {
 
 interface WasmModule {
   default: () => Promise<void>;
-  PrismRenderer: { create(canvas: HTMLCanvasElement, seed: number): Promise<WasmInstance> };
+  PrismRenderer: {
+    create(canvas: HTMLCanvasElement, seed: number, edits: Int32Array): Promise<WasmInstance>;
+  };
 }
 interface WasmInstance {
   frame(dt: number, keys: Float32Array, mouse: Float32Array): void;
@@ -422,12 +506,41 @@ interface WasmInstance {
   resize(w: number, h: number): void;
   triangles(): number;
   camera(): Float32Array;
+  /** `[x, y, z, yaw, pitch, onGround, flying]` */
+  player(): Float32Array;
+  restore_player(values: Float32Array): void;
+  respawn(): void;
+  /** flat `[x, y, z, blockId, …]` */
+  edits(): Int32Array;
   dispose(): void;
 }
 
-async function tryWasmBackend(canvas: HTMLCanvasElement, seed: number): Promise<RendererHandle | null> {
+const flattenEdits = (edits: BlockEdit[]): Int32Array =>
+  Int32Array.from(edits.flatMap(([x, y, z, id]) => [x, y, z, id]));
+
+const unflattenEdits = (flat: ArrayLike<number>): BlockEdit[] => {
+  const out: BlockEdit[] = [];
+  for (let i = 0; i + 3 < flat.length; i += 4) {
+    out.push([flat[i], flat[i + 1], flat[i + 2], flat[i + 3]]);
+  }
+  return out;
+};
+
+const playerFromFloats = (values: ArrayLike<number>): PlayerSnapshot => ({
+  pos: [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0],
+  yaw: values[3] ?? 0,
+  pitch: values[4] ?? 0,
+  onGround: (values[5] ?? 0) > 0.5,
+  flying: (values[6] ?? 0) > 0.5,
+});
+
+async function tryWasmBackend(
+  canvas: HTMLCanvasElement,
+  seed: number,
+  edits: BlockEdit[],
+): Promise<RendererHandle | null> {
   try {
-    // Served from public/wasm after `npm run wasm:build && npm run wasm:copy`.
+    // Served from public/wasm after `npm run wasm:build`.
     const url = "/wasm/prism_renderer.js";
     const head = await fetch(url, { method: "HEAD" });
     // Dev servers with SPA fallback answer 200 + text/html for missing files,
@@ -435,26 +548,55 @@ async function tryWasmBackend(canvas: HTMLCanvasElement, seed: number): Promise<
     if (!head.ok || !/javascript/i.test(head.headers.get("content-type") ?? "")) return null;
     const mod = (await import(/* @vite-ignore */ url)) as WasmModule;
     await mod.default();
-    const instance = await mod.PrismRenderer.create(canvas, seed);
+    const instance = await mod.PrismRenderer.create(canvas, seed, flattenEdits(edits));
+
     return {
       backend: "wasm",
-      frame: ({ dt, forward, strafe, mouseDx, mouseDy }) =>
-        instance.frame(dt, Float32Array.from([forward, strafe]), Float32Array.from([mouseDx, mouseDy])),
+      frame: ({ dt, forward, strafe, jump, sneak, fly, sprint, mouseDx, mouseDy }: FrameInput) =>
+        instance.frame(
+          dt,
+          Float32Array.from([forward, strafe, jump ? 1 : 0, sneak ? 1 : 0, fly ? 1 : 0, sprint ? 1 : 0]),
+          Float32Array.from([mouseDx, mouseDy]),
+        ),
       breakBlock: () => instance.break_block(),
       placeBlock: (id) => instance.place_block(id),
       resize: (w, h) => instance.resize(w, h),
       stats: () => {
         const cam = instance.camera();
+        const snapshot = playerFromFloats(instance.player());
         return {
           backend: "wasm",
           fps: 0,
           triangles: instance.triangles(),
           camera: [cam[0] ?? 0, cam[1] ?? 0, cam[2] ?? 0],
-          blocks: "wgpu mesh",
+          target: "wgpu mesh",
           drawCalls: 1,
+          onGround: snapshot.onGround,
+          flying: snapshot.flying,
+          edits: instance.edits().length / 4,
         };
       },
       dispose: () => instance.dispose(),
+      player: () => playerFromFloats(instance.player()),
+      restorePlayer: (snapshot) => {
+        const base = playerFromFloats(instance.player());
+        const merged = { ...base, ...snapshot };
+        instance.restore_player(
+          Float32Array.from([
+            merged.pos[0],
+            merged.pos[1],
+            merged.pos[2],
+            merged.yaw,
+            merged.pitch,
+            merged.onGround ? 1 : 0,
+            merged.flying ? 1 : 0,
+          ]),
+        );
+      },
+      respawn: () => instance.respawn(),
+      edits: () => unflattenEdits(instance.edits()),
+      // The wasm canvas is owned by wgpu; toDataURL is not reliable there.
+      screenshot: () => null,
     };
   } catch {
     return null;
@@ -467,16 +609,17 @@ async function tryWasmBackend(canvas: HTMLCanvasElement, seed: number): Promise<
 
 export async function createRenderer(
   canvas: HTMLCanvasElement,
-  opts: { seed?: number; prefer?: Backend | "auto" } = {},
+  opts: { seed?: number; edits?: BlockEdit[]; prefer?: Backend | "auto" } = {},
 ): Promise<RendererHandle> {
   const seed = opts.seed ?? 1337;
+  const edits = opts.edits ?? [];
   const prefer = opts.prefer ?? "auto";
   if (prefer === "auto" || prefer === "wasm") {
-    const wasm = await tryWasmBackend(canvas, seed);
+    const wasm = await tryWasmBackend(canvas, seed, edits);
     if (wasm) return wasm;
     if (prefer === "wasm") throw new Error("wasm renderer not built");
   }
-  return WebGpuBackend.create(canvas, seed);
+  return WebGpuBackend.create(canvas, seed, edits);
 }
 
 export function webgpuSupported(): boolean {

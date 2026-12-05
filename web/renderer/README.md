@@ -10,12 +10,14 @@ with the same maths so the preview works before you build this crate.
 | File | Purpose |
 | --- | --- |
 | `src/mesh.rs` | Chunked voxel world: value-noise + fbm terrain, trees, sea level, per-face-culled mesher, palette. |
-| `src/lib.rs` | `Camera` (look/walk/view-projection), voxel DDA `pick_block`. Pure Rust — no GPU, no wasm. |
+| `src/lib.rs` | `Camera` (view-projection), voxel DDA `pick_block` / `pick_block_face`. Pure Rust — no GPU, no wasm. |
+| `src/player.rs` | Player physics: 0.6×1.8 hitbox, gravity, jump, fly, water, void respawn, axis-by-axis collision. Pure Rust, unit-tested. |
 | `src/render.rs` | `wgpu` surface, pipeline, uniforms and the WGSL shader. Browser-only (canvas surface). |
 | `src/wasm.rs` | `wasm-bindgen` surface: `PrismRenderer.create/frame/resize/break_block/place_block/triangles/camera/dispose`. |
 
-World constants: 16×16×16 chunks, view radius 4 (9×9 chunks), blocks 0–8
-(air, grass, dirt, stone, sand, wood, leaves, water, snow), sea level 4.
+World constants: 16×16×16 chunks, view radius 4 (9×9 chunks), blocks 0–11
+(air, grass, dirt, stone, sand, wood, leaves, water, snow, cobblestone, planks,
+bricks), sea level 4.
 The same numbers live in `web/src/lib/world.ts` — change both together.
 
 ## Build
@@ -43,24 +45,32 @@ npm run wasm:test      # cargo test — world gen, meshing, camera, picking, pal
 
 The GPU modules are `#[cfg(target_arch = "wasm32")]`, so the tests build and run
 on the host with no GPU and no wasm target. They cover determinism, face
-culling, break/place, terrain height limits, raycast hits and misses, and that
-the palette stays distinct.
+culling, break/place, saved-edit replay, terrain height limits, raycast hits and
+misses with face normals, the palette staying distinct, and the physics: landing,
+jump height, walls, flying and void respawn.
 
 ## JS API
 
 ```js
 import init, { PrismRenderer } from "/wasm/prism_renderer.js";
 await init();
-const r = await PrismRenderer.create(canvas, 1337);
+const r = await PrismRenderer.create(canvas, 1337, new Int32Array()); // saved edits: [x,y,z,id,…]
 // per requestAnimationFrame:
-r.frame(dt, Float32Array.from([forward, strafe]), Float32Array.from([dx, dy]));
+r.frame(dt, Float32Array.from([fwd, strafe, jump, sneak, fly, sprint]), Float32Array.from([dx, dy]));
 r.break_block();          // -> boolean
 r.place_block(3);         // -> boolean
 r.resize(w, h);           // device pixels
 r.triangles();            // u32
 r.camera();               // Float32Array [x, y, z]
+r.player();               // Float32Array [x, y, z, yaw, pitch, onGround, flying]
+r.restore_player(values); // reload a saved position
+r.respawn();
+r.edits();                // Int32Array [x, y, z, blockId, …]
 r.dispose();
 ```
+
+Numbers cross the boundary as flat arrays — no serde in the wasm build, and no
+JSON parsing on either side.
 
 Sessions are keyed by handle id, so a component that unmounts mid-initialise
 (React StrictMode) cannot dispose a session it does not own.

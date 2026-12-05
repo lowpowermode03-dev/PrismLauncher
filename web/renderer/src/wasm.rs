@@ -5,15 +5,16 @@
 //! ```js
 //! import init, { PrismRenderer } from "/wasm/prism_renderer.js";
 //! await init();
-//! const r = await PrismRenderer.create(canvas, 1337);
+//! const r = await PrismRenderer.create(canvas, 1337, new Int32Array()); // [x,y,z,id,…]
 //! r.frame(dt, keys, mouse);   // inside requestAnimationFrame
 //! ```
 //!
-//! The JS API is intentionally tiny and mirrors the JS fallback so the app can
-//! swap implementations without touching the React layer.
+//! Plain numeric arrays cross the boundary instead of JSON: no serde in the
+//! wasm build, and no parsing on either side of the call.
 
-use crate::{pick_block, Camera, Renderer, World};
-use glam::Vec3;
+use crate::mesh::CHUNK_H;
+use crate::player::{Input, Player};
+use crate::{pick_block_face, Camera, Renderer, World};
 use std::cell::{Cell, RefCell};
 use wasm_bindgen::prelude::*;
 
@@ -30,7 +31,7 @@ struct Session {
     /// replaced it (React StrictMode mounts twice).
     id: u32,
     renderer: Renderer,
-    camera: Camera,
+    player: Player,
     world: World,
 }
 
@@ -44,18 +45,30 @@ pub struct PrismRenderer {
     id: u32,
 }
 
+fn decode_edits(flat: &[i32]) -> Vec<(i32, i32, i32, u8)> {
+    flat.chunks_exact(4)
+        .filter(|c| c[3] >= 0 && c[3] <= 11 && c[1] >= 0 && c[1] < CHUNK_H)
+        .map(|c| (c[0], c[1], c[2], c[3] as u8))
+        .collect()
+}
+
 #[wasm_bindgen]
 impl PrismRenderer {
-    /// Creates the WebGPU device and generates the world for `seed`.
+    /// Creates the WebGPU device, generates the world for `seed` and replays
+    /// any saved edits (`[x, y, z, blockId, …]`).
     #[wasm_bindgen(js_name = create)]
-    pub async fn create(canvas: web_sys::HtmlCanvasElement, seed: u32) -> Result<PrismRenderer, JsValue> {
+    pub async fn create(
+        canvas: web_sys::HtmlCanvasElement,
+        seed: u32,
+        edits: Vec<i32>,
+    ) -> Result<PrismRenderer, JsValue> {
         let mut renderer = Renderer::new(canvas).await.map_err(|e| JsValue::from_str(&e))?;
-        let world = World::generate(seed);
+        let mut world = World::generate(seed);
+        world.apply_edits(&decode_edits(&edits));
         renderer.upload_world(&world);
 
-        let mut camera = Camera::default();
-        // Spawn above the surface at the origin chunk.
-        camera.pos.y = crate::mesh::surface_height(&world, 8, 8) as f32 + 3.1;
+        let mut player = Player::default();
+        player.teleport_to_surface(&world, 8, 8);
 
         let id = NEXT_ID.with(|n| {
             let id = n.get();
@@ -63,42 +76,45 @@ impl PrismRenderer {
             id
         });
         SESSION.with(|s| {
-            *s.borrow_mut() = Some(Session {
-                id,
-                renderer,
-                camera,
-                world,
-            })
+            *s.borrow_mut() = Some(Session { id, renderer, player, world });
         });
         Ok(PrismRenderer { id })
     }
 
-    /// Advance one frame. `keys` is `[forward, strafe]` in -1..1,
-    /// `mouse` is `[dx, dy]` in CSS pixels since the last frame.
+    /// Advance one frame.
+    ///
+    /// `keys` is `[forward, strafe, jump, sneak, fly, sprint]` (`-1..1` for the
+    /// first two, `0/1` flags for the rest); `mouse` is `[dx, dy]` in CSS pixels
+    /// since the last frame.
     pub fn frame(&self, dt: f32, keys: Vec<f32>, mouse: Vec<f32>) -> Result<(), JsValue> {
         SESSION.with(|s| {
             let mut borrow = s.borrow_mut();
             let Some(session) = borrow.as_mut().filter(|session| session.id == self.id) else {
                 return Err(JsValue::from_str("renderer not initialised"));
             };
-            let (forward, strafe) = (keys.first().copied().unwrap_or(0.0), keys.get(1).copied().unwrap_or(0.0));
+            let flag = |i: usize| keys.get(i).copied().unwrap_or(0.0) > 0.5;
             let (dx, dy) = (mouse.first().copied().unwrap_or(0.0), mouse.get(1).copied().unwrap_or(0.0));
-
             if dx != 0.0 || dy != 0.0 {
-                session.camera.look(dx, dy, 0.0022);
-            }
-            if forward != 0.0 || strafe != 0.0 {
-                session.camera.walk(forward, strafe, dt.min(0.1), 6.2);
-                // Keep the camera above the terrain (no physics/collision yet).
-                let h = crate::mesh::surface_height(&session.world, session.camera.pos.x as i32, session.camera.pos.z as i32);
-                let floor = h as f32 + 1.75;
-                if session.camera.pos.y < floor {
-                    session.camera.pos.y = floor;
-                }
+                session.player.look(dx, dy, 0.0022);
             }
 
+            let input = Input {
+                forward: keys.first().copied().unwrap_or(0.0),
+                strafe: keys.get(1).copied().unwrap_or(0.0),
+                jump: flag(2),
+                sneak: flag(3),
+                fly: flag(4),
+                sprint: flag(5),
+            };
+            session.player.update(&session.world, &input, dt);
+
+            let camera = Camera {
+                pos: session.player.eye(),
+                yaw: session.player.yaw,
+                pitch: session.player.pitch,
+            };
             let (w, h) = session.renderer.surface_size();
-            session.renderer.render(session.camera, w as f32 / h.max(1) as f32);
+            session.renderer.render(camera, w as f32 / h.max(1) as f32);
             Ok(())
         })
     }
@@ -107,9 +123,7 @@ impl PrismRenderer {
         SESSION.with(|s| {
             let mut borrow = s.borrow_mut();
             if let Some(session) = borrow.as_mut().filter(|session| session.id == self.id) {
-                session
-                    .renderer
-                    .resize(width.max(1.0) as u32, height.max(1.0) as u32);
+                session.renderer.resize(width.max(1.0) as u32, height.max(1.0) as u32);
             }
         });
     }
@@ -121,8 +135,8 @@ impl PrismRenderer {
             let Some(session) = borrow.as_mut().filter(|session| session.id == self.id) else {
                 return false;
             };
-            let hit = pick_block(&session.world, session.camera.pos, session.camera.forward(), 6.0);
-            let Some((x, y, z)) = hit else { return false };
+            let hit = pick_block_face(&session.world, session.player.eye(), session.player.forward(), 6.0);
+            let Some(((x, y, z), _)) = hit else { return false };
             if !session.world.break_block(x, y, z) {
                 return false;
             }
@@ -131,18 +145,28 @@ impl PrismRenderer {
         })
     }
 
-    /// Place a block against the face under the crosshair.
+    /// Place a block against the face under the crosshair, never inside the
+    /// player.
     pub fn place_block(&self, id: u8) -> bool {
         SESSION.with(|s| {
             let mut borrow = s.borrow_mut();
             let Some(session) = borrow.as_mut().filter(|session| session.id == self.id) else {
                 return false;
             };
-            let dir = session.camera.forward();
-            let origin = session.camera.pos;
-            let Some(hit) = pick_block(&session.world, origin, dir, 6.0) else { return false };
-            let target = (hit.0, hit.1 + 1, hit.2); // simple "place on top" rule
-            if !session.world.place_block(target.0, target.1, target.2, id) {
+            let Some(((x, y, z), (nx, ny, nz))) =
+                pick_block_face(&session.world, session.player.eye(), session.player.forward(), 6.0)
+            else {
+                return false;
+            };
+            let (tx, ty, tz) = (x + nx, y + ny, z + nz);
+            let feet = session.player.pos;
+            let inside = tx == feet.x.floor() as i32
+                && tz == feet.z.floor() as i32
+                && (ty == feet.y.floor() as i32 || ty == (feet.y + 1.0).floor() as i32);
+            if inside {
+                return false;
+            }
+            if !session.world.place_block(tx, ty, tz, id) {
                 return false;
             }
             session.renderer.upload_world(&session.world);
@@ -161,13 +185,66 @@ impl PrismRenderer {
         })
     }
 
-    /// Current camera position, for the HUD / save file.
+    /// Eye position, for the HUD.
     pub fn camera(&self) -> Vec<f32> {
         SESSION.with(|s| {
             s.borrow()
                 .as_ref()
                 .filter(|session| session.id == self.id)
-                .map(|session| session.camera.pos.to_array().to_vec())
+                .map(|session| {
+                    let eye = session.player.eye();
+                    vec![eye.x, eye.y, eye.z]
+                })
+                .unwrap_or_default()
+        })
+    }
+
+    /// Player state as `[x, y, z, yaw, pitch, onGround, flying]`.
+    pub fn player(&self) -> Vec<f32> {
+        SESSION.with(|s| {
+            s.borrow()
+                .as_ref()
+                .filter(|session| session.id == self.id)
+                .map(|session| session.player.to_floats().to_vec())
+                .unwrap_or_default()
+        })
+    }
+
+    pub fn restore_player(&self, values: Vec<f32>) {
+        SESSION.with(|s| {
+            let mut borrow = s.borrow_mut();
+            if let Some(session) = borrow.as_mut().filter(|session| session.id == self.id) {
+                if let Some(player) = Player::from_floats(&values) {
+                    session.player = player;
+                }
+            }
+        });
+    }
+
+    pub fn respawn(&self) {
+        SESSION.with(|s| {
+            let mut borrow = s.borrow_mut();
+            if let Some(session) = borrow.as_mut().filter(|session| session.id == self.id) {
+                session.player.teleport_to_surface(&session.world, 8, 8);
+                session.player.yaw = 0.0;
+                session.player.pitch = -0.12;
+            }
+        });
+    }
+
+    /// Saved edits as a flat `[x, y, z, blockId, …]` array.
+    pub fn edits(&self) -> Vec<i32> {
+        SESSION.with(|s| {
+            s.borrow()
+                .as_ref()
+                .filter(|session| session.id == self.id)
+                .map(|session| {
+                    let mut out = Vec::with_capacity(session.world.edits().len() * 4);
+                    for &(x, y, z, id) in session.world.edits() {
+                        out.extend_from_slice(&[x, y, z, id as i32]);
+                    }
+                    out
+                })
                 .unwrap_or_default()
         })
     }
@@ -183,11 +260,11 @@ impl PrismRenderer {
     }
 }
 
-/// Standalone raycast, useful for tests and for the JS HUD.
+/// Standalone raycast, useful for tests and for debugging from the console.
 #[wasm_bindgen]
 pub fn pick(cam_pos: Vec<f32>, cam_dir: Vec<f32>, max_distance: f32, seed: u32) -> Option<Vec<f32>> {
     let world = World::generate(seed);
-    let pos = Vec3::from(<[f32; 3]>::try_from(cam_pos).ok()?);
-    let dir = Vec3::from(<[f32; 3]>::try_from(cam_dir).ok()?);
-    pick_block(&world, pos, dir, max_distance).map(|(x, y, z)| vec![x as f32, y as f32, z as f32])
+    let pos = glam::Vec3::from(<[f32; 3]>::try_from(cam_pos).ok()?);
+    let dir = glam::Vec3::from(<[f32; 3]>::try_from(cam_dir).ok()?);
+    pick_block_face(&world, pos, dir, max_distance).map(|((x, y, z), _)| vec![x as f32, y as f32, z as f32])
 }

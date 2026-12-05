@@ -83,6 +83,8 @@ mobs, survival, redstone or networking, and it cannot load instance mods
 | --- | --- |
 | World gen, chunk meshing, palette | `renderer/src/mesh.rs` (Rust) and `src/lib/world.ts` (mirror) |
 | Camera, voxel DDA picking | `renderer/src/lib.rs`, `src/lib/world.ts` |
+| Player physics (walk, jump, fly, collision) | `renderer/src/player.rs` and `src/lib/player.ts` |
+| Saves (block edits + position per seed) | `src/lib/worldSave.ts` (`localStorage`) |
 | wgpu surface/pipeline/WGSL | `renderer/src/render.rs` |
 | `wasm-bindgen` API | `renderer/src/wasm.rs` |
 | WebGPU fallback + backend switch | `src/lib/renderer.ts` |
@@ -97,9 +99,11 @@ npm run wasm:test      # cargo test: world gen, meshing, camera, picking
 # without a Rust toolchain the app uses src/lib/renderer.ts, same constants
 ```
 
-Controls: click to capture the mouse, **WASD** move, **Space/Ctrl** fly,
-**Shift** sprint, **LMB** break, **RMB** place, **1–6**/wheel pick a block,
-**H** toggles the HUD, **Esc** releases. Browsers need WebGPU (Chrome/Edge 113+);
+Controls: click to capture the mouse, **WASD** walk, **Space** jump, **Shift**
+sprint, **Ctrl** sneak, **F** fly, **LMB** break, **RMB** place, **1–0**/wheel
+pick a block, **R** respawn, **H** HUD, **Esc** release. Ten block types, gravity
+and collision, and everything you build is saved per seed in `localStorage` —
+reload and your build is still there. Browsers need WebGPU (Chrome/Edge 113+);
 without it the screen says so plainly instead of drawing a fake canvas.
 
 ## Architecture

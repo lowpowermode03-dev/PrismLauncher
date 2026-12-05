@@ -47,6 +47,9 @@ pub const BLOCK_WOOD: u8 = 5;
 pub const BLOCK_LEAVES: u8 = 6;
 pub const BLOCK_WATER: u8 = 7;
 pub const BLOCK_SNOW: u8 = 8;
+pub const BLOCK_COBBLE: u8 = 9;
+pub const BLOCK_PLANKS: u8 = 10;
+pub const BLOCK_BRICK: u8 = 11;
 
 /// Palette shared with the TypeScript fallback (`web/src/lib/world.ts`).
 pub fn color_of(id: u8) -> [f32; 3] {
@@ -59,6 +62,9 @@ pub fn color_of(id: u8) -> [f32; 3] {
         BLOCK_LEAVES => [0.22, 0.48, 0.22],
         BLOCK_WATER => [0.22, 0.45, 0.78],
         BLOCK_SNOW => [0.93, 0.95, 0.98],
+        BLOCK_COBBLE => [0.42, 0.42, 0.44],
+        BLOCK_PLANKS => [0.72, 0.58, 0.36],
+        BLOCK_BRICK => [0.60, 0.32, 0.28],
         _ => [0.5, 0.5, 0.5],
     }
 }
@@ -67,6 +73,9 @@ pub struct World {
     /// Chunk-major, XZY-ordered block ids.
     chunks: Vec<Chunk>,
     pub seed: u32,
+    /// Blocks the player changed, in edit order. This is what gets saved; the
+    /// terrain itself is regenerated from the seed.
+    edits: Vec<(i32, i32, i32, u8)>,
 }
 
 pub struct Chunk {
@@ -141,7 +150,7 @@ impl World {
                 chunks.push(generate_chunk(cx, cz, seed));
             }
         }
-        Self { chunks, seed }
+        Self { chunks, seed, edits: Vec::new() }
     }
 
     pub fn chunk(&self, cx: i32, cz: i32) -> Option<&Chunk> {
@@ -168,40 +177,90 @@ impl World {
 
     /// Break a block (returns true if something changed).
     pub fn break_block(&mut self, wx: i32, wy: i32, wz: i32) -> bool {
-        let (cx, cz) = (wx.div_euclid(CHUNK_W), wz.div_euclid(CHUNK_W));
-        if let Some(chunk) = self.chunk_mut(cx, cz) {
-            let (lx, lz) = (wx.rem_euclid(CHUNK_W), wz.rem_euclid(CHUNK_W));
-            if chunk.get(lx, wy, lz) != BLOCK_AIR {
-                chunk.set(lx, wy, lz, BLOCK_AIR);
-                return true;
-            }
-        }
-        false
+        self.write_block(wx, wy, wz, BLOCK_AIR)
     }
 
     /// Place a block (returns true if something changed).
     pub fn place_block(&mut self, wx: i32, wy: i32, wz: i32, id: u8) -> bool {
+        if self.block_at(wx, wy, wz) != BLOCK_AIR {
+            return false;
+        }
+        self.write_block(wx, wy, wz, id)
+    }
+
+    fn write_block(&mut self, wx: i32, wy: i32, wz: i32, id: u8) -> bool {
+        if wy < 0 || wy >= CHUNK_H {
+            return false;
+        }
         let (cx, cz) = (wx.div_euclid(CHUNK_W), wz.div_euclid(CHUNK_W));
-        if let Some(chunk) = self.chunk_mut(cx, cz) {
-            let (lx, lz) = (wx.rem_euclid(CHUNK_W), wz.rem_euclid(CHUNK_W));
-            if chunk.get(lx, wy, lz) == BLOCK_AIR {
-                chunk.set(lx, wy, lz, id);
-                return true;
+        let (lx, lz) = (wx.rem_euclid(CHUNK_W), wz.rem_euclid(CHUNK_W));
+        let Some(chunk) = self.chunk_mut(cx, cz) else { return false };
+        if chunk.get(lx, wy, lz) == id {
+            return false;
+        }
+        chunk.set(lx, wy, lz, id);
+        self.edits.push((wx, wy, wz, id));
+        true
+    }
+
+    /// Replay saved edits onto a freshly generated world.
+    pub fn apply_edits(&mut self, edits: &[(i32, i32, i32, u8)]) {
+        for &(x, y, z, id) in edits {
+            if y >= 0 && y < CHUNK_H {
+                let (cx, cz) = (x.div_euclid(CHUNK_W), z.div_euclid(CHUNK_W));
+                let (lx, lz) = (x.rem_euclid(CHUNK_W), z.rem_euclid(CHUNK_W));
+                if let Some(chunk) = self.chunk_mut(cx, cz) {
+                    chunk.set(lx, y, lz, id);
+                }
             }
         }
-        false
+    }
+
+    pub fn edits(&self) -> &[(i32, i32, i32, u8)] {
+        &self.edits
+    }
+
+    /// Chunks that need re-meshing after a block at (wx, wz) changed.
+    pub fn chunks_touching(wx: i32, wz: i32) -> Vec<(i32, i32)> {
+        let cx = wx.div_euclid(CHUNK_W);
+        let cz = wz.div_euclid(CHUNK_W);
+        let lx = wx.rem_euclid(CHUNK_W);
+        let lz = wz.rem_euclid(CHUNK_W);
+        let mut out = vec![(cx, cz)];
+        if lx == 0 {
+            out.push((cx - 1, cz));
+        }
+        if lx == CHUNK_W - 1 {
+            out.push((cx + 1, cz));
+        }
+        if lz == 0 {
+            out.push((cx, cz - 1));
+        }
+        if lz == CHUNK_W - 1 {
+            out.push((cx, cz + 1));
+        }
+        out
+    }
+
+    /// Vertices for one chunk only, so an edit re-meshes ~9 ms of work.
+    pub fn mesh_chunk(&self, cx: i32, cz: i32) -> Vec<Vertex> {
+        let mut out = Vec::new();
+        if let Some(chunk) = self.chunk(cx, cz) {
+            self.mesh_chunk_into(chunk, &mut out);
+        }
+        out
     }
 
     /// Emit every visible quad in the world as triangles.
     pub fn mesh(&self) -> Vec<Vertex> {
         let mut out = Vec::with_capacity(64 * 1024);
         for chunk in &self.chunks {
-            self.mesh_chunk(chunk, &mut out);
+            self.mesh_chunk_into(chunk, &mut out);
         }
         out
     }
 
-    fn mesh_chunk(&self, chunk: &Chunk, out: &mut Vec<Vertex>) {
+    fn mesh_chunk_into(&self, chunk: &Chunk, out: &mut Vec<Vertex>) {
         for y in 0..CHUNK_H {
             for z in 0..CHUNK_W {
                 for x in 0..CHUNK_W {
@@ -357,6 +416,43 @@ mod tests {
         assert_eq!(world.block_at(x, y, z), BLOCK_AIR);
         assert!(world.place_block(x, y, z, BLOCK_STONE));
         assert_eq!(world.block_at(x, y, z), BLOCK_STONE);
+    }
+
+    #[test]
+    fn edits_record_and_replay() {
+        let mut world = World::generate(1337);
+        assert!(world.edits().is_empty());
+        let y = surface_height(&world, 4, 4);
+        assert!(world.break_block(4, y, 4));
+        assert!(world.place_block(4, y + 3, 4, BLOCK_BRICK));
+        assert_eq!(world.edits().len(), 2);
+
+        let mut replay = World::generate(1337);
+        replay.apply_edits(world.edits());
+        assert_eq!(replay.block_at(4, y, 4), BLOCK_AIR);
+        assert_eq!(replay.block_at(4, y + 3, 4), BLOCK_BRICK);
+        // Applying a save is not itself a new edit.
+        assert!(replay.edits().is_empty());
+    }
+
+    #[test]
+    fn seam_chunks_are_found() {
+        assert_eq!(World::chunks_touching(5, 5), vec![(0, 0)]);
+        assert_eq!(World::chunks_touching(0, 5), vec![(0, 0), (-1, 0)]);
+        assert_eq!(World::chunks_touching(16, 16), vec![(1, 1), (0, 1), (1, 0)]);
+    }
+
+    #[test]
+    fn single_chunk_mesh_matches_the_world_mesh() {
+        let world = World::generate(1337);
+        let whole = world.mesh();
+        let first = world.chunks.first().expect("chunks");
+        let single = world.mesh_chunk(first.cx, first.cz);
+        assert!(!single.is_empty());
+        assert_eq!(
+            bytemuck::cast_slice::<Vertex, f32>(&single[..1]),
+            bytemuck::cast_slice::<Vertex, f32>(&whole[..1])
+        );
     }
 
     #[test]
