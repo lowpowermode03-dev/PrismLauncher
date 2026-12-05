@@ -1,0 +1,37 @@
+{
+  "capturedAt": "2026-12-01",
+  "posts": [
+    {
+      "title": "Prism Web is here",
+      "author": "Prism Launcher team",
+      "date": "2026-12-01",
+      "category": "Announcement",
+      "summary": "A browser port of the launcher: manage instances, browse Modrinth and build packs from any machine with a browser. Instances live in your browser storage and can be exported as Prism-compatible zips.",
+      "url": "https://prismlauncher.org/news/prism-web"
+    },
+    {
+      "title": "Prism Launcher 9.4 released",
+      "author": "Prism Launcher team",
+      "date": "2026-11-14",
+      "category": "Release",
+      "summary": "NeoForge 21.9 support, faster mod resolution, a rewritten instance export dialog and 40% faster cold start on Windows.",
+      "url": "https://prismlauncher.org/news/9.4"
+    },
+    {
+      "title": "Account sign-in changes",
+      "author": "Prism Launcher team",
+      "date": "2026-10-30",
+      "category": "Maintenance",
+      "summary": "Microsoft moved device-code sign-in to the new identity endpoint. Desktop builds 9.3.2+ already carry the fix; the web port links out to the official sign-in page.",
+      "url": "https://prismlauncher.org/news/account-signin"
+    },
+    {
+      "title": "Translation drive: 100 languages",
+      "author": "Prism Launcher team",
+      "date": "2026-10-02",
+      "category": "Community",
+      "summary": "Thanks to Weblate contributors, the launcher is now over 90% translated in 34 languages. Help us finish the last strings.",
+      "url": "https://prismlauncher.org/news/translations"
+    }
+  ]
+}

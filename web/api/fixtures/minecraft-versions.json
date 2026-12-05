@@ -1,0 +1,416 @@
+{
+  "latest": {
+    "release": "1.21.8",
+    "snapshot": "25w45a"
+  },
+  "versions": [
+    {
+      "id": "25w45a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-20T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w44a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-19T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w43a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-18T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w42a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-17T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w41a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-16T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w40a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-15T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w39a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-14T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w38a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-13T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w37a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-12T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w36b",
+      "type": "snapshot",
+      "releaseTime": "2025-11-11T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w36a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-10T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w35a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-09T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w34b",
+      "type": "snapshot",
+      "releaseTime": "2025-11-08T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w34a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-07T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w33a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-06T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w32a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-05T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w31a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-04T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "25w30a",
+      "type": "snapshot",
+      "releaseTime": "2025-11-03T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.8",
+      "type": "release",
+      "releaseTime": "2025-10-21T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.7",
+      "type": "release",
+      "releaseTime": "2025-10-12T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.6",
+      "type": "release",
+      "releaseTime": "2025-10-03T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.5",
+      "type": "release",
+      "releaseTime": "2025-09-24T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.4",
+      "type": "release",
+      "releaseTime": "2025-09-15T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.3",
+      "type": "release",
+      "releaseTime": "2025-09-06T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.2",
+      "type": "release",
+      "releaseTime": "2025-08-28T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21.1",
+      "type": "release",
+      "releaseTime": "2025-08-19T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.21",
+      "type": "release",
+      "releaseTime": "2025-08-10T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.20.6",
+      "type": "release",
+      "releaseTime": "2025-08-01T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.20.4",
+      "type": "release",
+      "releaseTime": "2025-07-23T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.20.2",
+      "type": "release",
+      "releaseTime": "2025-07-14T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.20.1",
+      "type": "release",
+      "releaseTime": "2025-07-05T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.20",
+      "type": "release",
+      "releaseTime": "2025-06-26T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.19.4",
+      "type": "release",
+      "releaseTime": "2025-06-17T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.19.2",
+      "type": "release",
+      "releaseTime": "2025-06-08T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.19",
+      "type": "release",
+      "releaseTime": "2025-05-30T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.18.2",
+      "type": "release",
+      "releaseTime": "2025-05-21T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.18.1",
+      "type": "release",
+      "releaseTime": "2025-05-12T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.18",
+      "type": "release",
+      "releaseTime": "2025-05-03T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.17.1",
+      "type": "release",
+      "releaseTime": "2025-04-24T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.17",
+      "type": "release",
+      "releaseTime": "2025-04-15T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.16.5",
+      "type": "release",
+      "releaseTime": "2025-04-06T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.16.4",
+      "type": "release",
+      "releaseTime": "2025-03-28T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.16.3",
+      "type": "release",
+      "releaseTime": "2025-03-19T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.16.2",
+      "type": "release",
+      "releaseTime": "2025-03-10T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.16.1",
+      "type": "release",
+      "releaseTime": "2025-03-01T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.15.2",
+      "type": "release",
+      "releaseTime": "2025-02-20T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.15.1",
+      "type": "release",
+      "releaseTime": "2025-02-11T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.15",
+      "type": "release",
+      "releaseTime": "2025-02-02T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.14.4",
+      "type": "release",
+      "releaseTime": "2025-01-24T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.14.3",
+      "type": "release",
+      "releaseTime": "2025-01-15T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.14.2",
+      "type": "release",
+      "releaseTime": "2025-01-06T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.14.1",
+      "type": "release",
+      "releaseTime": "2024-12-28T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.14",
+      "type": "release",
+      "releaseTime": "2024-12-19T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.13.2",
+      "type": "release",
+      "releaseTime": "2024-12-10T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.12.2",
+      "type": "release",
+      "releaseTime": "2024-12-01T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.12.1",
+      "type": "release",
+      "releaseTime": "2024-11-22T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.12",
+      "type": "release",
+      "releaseTime": "2024-11-13T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.11.2",
+      "type": "release",
+      "releaseTime": "2024-11-04T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.11",
+      "type": "release",
+      "releaseTime": "2024-10-26T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.10.2",
+      "type": "release",
+      "releaseTime": "2024-10-17T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.9.4",
+      "type": "release",
+      "releaseTime": "2024-10-08T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.8.9",
+      "type": "release",
+      "releaseTime": "2024-09-29T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "1.7.10",
+      "type": "release",
+      "releaseTime": "2024-09-20T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "b1.7.3",
+      "type": "old_beta",
+      "releaseTime": "2024-10-16T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "b1.2_01",
+      "type": "old_beta",
+      "releaseTime": "2024-10-15T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "a1.2.6",
+      "type": "old_alpha",
+      "releaseTime": "2024-10-14T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "a1.1.2_01",
+      "type": "old_alpha",
+      "releaseTime": "2024-10-13T12:00:00.000Z",
+      "url": ""
+    },
+    {
+      "id": "c0.30_01c",
+      "type": "old_beta",
+      "releaseTime": "2024-10-12T12:00:00.000Z",
+      "url": ""
+    }
+  ]
+}

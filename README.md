@@ -57,6 +57,17 @@ Feel free to create a GitHub issue if you find a bug or want to suggest a new fe
 
 The translation effort for Prism Launcher is hosted on [Weblate](https://hosted.weblate.org/projects/prismlauncher/launcher/) and information about translating Prism Launcher is available at <https://github.com/PrismLauncher/Translations>.
 
+## Web port
+
+`web/` is a browser port of the launcher — instance management, Modrinth browsing, the converted
+launcher sources, zip export, and a Rust + wgpu (WebGPU) world preview compiled to WebAssembly.
+It also **plays the game in the tab**: `#/play` embeds a complete Minecraft client (75 versions up to
+26.3, singleplayer worlds saved in-browser) built from the MIT
+[`zardoy/minecraft-web-client`](https://github.com/zardoy/minecraft-web-client) — see
+[`web/docs/PLAY.md`](web/docs/PLAY.md). The whole port is self-contained and additive: it does not
+modify the Qt/C++ launcher. See [`web/README.md`](web/README.md) for the feature list, the renderer,
+and how to run it.
+
 ## Building
 
 If you want to build Prism Launcher yourself, check the [build instructions](https://prismlauncher.org/wiki/development/build-instructions).

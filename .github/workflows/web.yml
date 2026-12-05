@@ -1,0 +1,99 @@
+name: Web port
+
+# The web port lives in web/ and is additive: it does not build the Qt launcher.
+# It needs Node only — the generated Java->HTML pages are committed, so CI does
+# not have to install Pygments.
+
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - "web/**"
+      - "tools/java_to_html.py"
+      - ".github/workflows/web.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "tools/java_to_html.py"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Type-check, test, build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Unit tests
+        # These are pure (renderer core, exporter, importer, verification).
+        run: npx vitest run test/world.test.ts test/player.test.ts test/verify.test.ts test/backup.test.ts test/export.test.ts
+
+      - name: Build
+        run: npm run build
+
+      - name: Integration tests against the built server
+        run: |
+          PORT=4173 HOST=127.0.0.1 node server.mjs &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/api/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          npx vitest run test/app.test.tsx test/worldscreen.test.tsx
+
+      - name: Check the converted Java pages are present
+        run: |
+          test -f dist/java/index.html
+          test -f dist/java/manifest.json
+          node -e "const m=require('./dist/java/manifest.json'); if(!m.files || m.files.length<20) { console.error('manifest looks empty'); process.exit(1) }"
+
+  rust:
+    name: Rust renderer
+    runs-on: ubuntu-24.04
+    # The renderer crate has no committed build output; it is compiled here to
+    # keep `web/renderer` honest even though the app falls back to the
+    # TypeScript backend without it.
+    defaults:
+      run:
+        working-directory: web/renderer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown, x86_64-unknown-linux-gnu
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: web/renderer
+
+      - name: Native tests (world gen, meshing, physics, picking)
+        run: cargo test --all-targets
+
+      - name: wasm32 check (the browser build)
+        run: cargo check --target wasm32-unknown-unknown
+
+      - name: wasm-pack build
+        run: |
+          if ! command -v wasm-pack >/dev/null; then
+            curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+          fi
+          wasm-pack build --target web --release --out-dir ../public/wasm

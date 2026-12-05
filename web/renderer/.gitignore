@@ -1,0 +1,3 @@
+# wasm-pack output is generated; see README (npm run wasm:build)
+pkg/
+target/

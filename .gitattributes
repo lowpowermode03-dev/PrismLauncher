@@ -1,2 +1,2 @@
-*.pem -crlf
-**/testdata/** -text -diff
+# Vendored upstream build output (see web/docs/PLAY.md) — generated, not reviewed by hand.
+web/public/play/** linguist-vendored linguist-generated -diff

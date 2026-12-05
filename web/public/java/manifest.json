@@ -1,0 +1,251 @@
+{
+  "formatVersion": 1,
+  "generatedFrom": "libraries/launcher",
+  "style": "monokai",
+  "totalLines": 2913,
+  "files": [
+    {
+      "file": "Launcher.java",
+      "package": "net.minecraft",
+      "type": "Launcher",
+      "lines": 220,
+      "bytes": 6328,
+      "path": "legacy/net/minecraft/Launcher.html",
+      "source": "libraries/launcher/legacy/net/minecraft/Launcher.java"
+    },
+    {
+      "file": "LegacyFrame.java",
+      "package": "org.prismlauncher.legacy",
+      "type": "LegacyFrame",
+      "lines": 190,
+      "bytes": 6970,
+      "path": "legacy/org/prismlauncher/legacy/LegacyFrame.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/LegacyFrame.java"
+    },
+    {
+      "file": "LegacyLauncher.java",
+      "package": "org.prismlauncher.legacy",
+      "type": "LegacyLauncher",
+      "lines": 155,
+      "bytes": 6096,
+      "path": "legacy/org/prismlauncher/legacy/LegacyLauncher.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/LegacyLauncher.java"
+    },
+    {
+      "file": "LegacyProxy.java",
+      "package": "org.prismlauncher.legacy",
+      "type": "LegacyProxy",
+      "lines": 68,
+      "bytes": 2945,
+      "path": "legacy/org/prismlauncher/legacy/LegacyProxy.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/LegacyProxy.java"
+    },
+    {
+      "file": "Handler.java",
+      "package": "org.prismlauncher.legacy.fix.online",
+      "type": "Handler",
+      "lines": 68,
+      "bytes": 2673,
+      "path": "legacy/org/prismlauncher/legacy/fix/online/Handler.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/fix/online/Handler.java"
+    },
+    {
+      "file": "OnlineFixes.java",
+      "package": "org.prismlauncher.legacy.fix.online",
+      "type": "OnlineFixes",
+      "lines": 81,
+      "bytes": 3308,
+      "path": "legacy/org/prismlauncher/legacy/fix/online/OnlineFixes.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/fix/online/OnlineFixes.java"
+    },
+    {
+      "file": "OnlineModeFix.java",
+      "package": "org.prismlauncher.legacy.fix.online",
+      "type": "OnlineModeFix",
+      "lines": 66,
+      "bytes": 3050,
+      "path": "legacy/org/prismlauncher/legacy/fix/online/OnlineModeFix.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/fix/online/OnlineModeFix.java"
+    },
+    {
+      "file": "SkinFix.java",
+      "package": "org.prismlauncher.legacy.fix.online",
+      "type": "SkinFix",
+      "lines": 179,
+      "bytes": 6970,
+      "path": "legacy/org/prismlauncher/legacy/fix/online/SkinFix.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/fix/online/SkinFix.java"
+    },
+    {
+      "file": "Base64.java",
+      "package": "org.prismlauncher.legacy.utils",
+      "type": "Base64",
+      "lines": 92,
+      "bytes": 3537,
+      "path": "legacy/org/prismlauncher/legacy/utils/Base64.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/Base64.java"
+    },
+    {
+      "file": "MojangApi.java",
+      "package": "org.prismlauncher.legacy.utils.api",
+      "type": "MojangApi",
+      "lines": 98,
+      "bytes": 3951,
+      "path": "legacy/org/prismlauncher/legacy/utils/api/MojangApi.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/api/MojangApi.java"
+    },
+    {
+      "file": "Texture.java",
+      "package": "org.prismlauncher.legacy.utils.api",
+      "type": "Texture",
+      "lines": 59,
+      "bytes": 2147,
+      "path": "legacy/org/prismlauncher/legacy/utils/api/Texture.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/api/Texture.java"
+    },
+    {
+      "file": "JsonParseException.java",
+      "package": "org.prismlauncher.legacy.utils.json",
+      "type": "JsonParseException",
+      "lines": 46,
+      "bytes": 1994,
+      "path": "legacy/org/prismlauncher/legacy/utils/json/JsonParseException.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/json/JsonParseException.java"
+    },
+    {
+      "file": "JsonParser.java",
+      "package": "org.prismlauncher.legacy.utils.json",
+      "type": "JsonParser",
+      "lines": 408,
+      "bytes": 12377,
+      "path": "legacy/org/prismlauncher/legacy/utils/json/JsonParser.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/json/JsonParser.java"
+    },
+    {
+      "file": "ByteArrayUrlConnection.java",
+      "package": "org.prismlauncher.legacy.utils.url",
+      "type": "ByteArrayUrlConnection",
+      "lines": 68,
+      "bytes": 2453,
+      "path": "legacy/org/prismlauncher/legacy/utils/url/ByteArrayUrlConnection.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/url/ByteArrayUrlConnection.java"
+    },
+    {
+      "file": "UrlUtils.java",
+      "package": "org.prismlauncher.legacy.utils.url",
+      "type": "UrlUtils",
+      "lines": 107,
+      "bytes": 4437,
+      "path": "legacy/org/prismlauncher/legacy/utils/url/UrlUtils.html",
+      "source": "libraries/launcher/legacy/org/prismlauncher/legacy/utils/url/UrlUtils.java"
+    },
+    {
+      "file": "EntryPoint.java",
+      "package": "org.prismlauncher",
+      "type": "EntryPoint",
+      "lines": 180,
+      "bytes": 6167,
+      "path": "org/prismlauncher/EntryPoint.html",
+      "source": "libraries/launcher/org/prismlauncher/EntryPoint.java"
+    },
+    {
+      "file": "SystemProperties.java",
+      "package": "org.prismlauncher",
+      "type": "SystemProperties",
+      "lines": 38,
+      "bytes": 1719,
+      "path": "org/prismlauncher/SystemProperties.html",
+      "source": "libraries/launcher/org/prismlauncher/SystemProperties.java"
+    },
+    {
+      "file": "ParameterNotFoundException.java",
+      "package": "org.prismlauncher.exception",
+      "type": "ParameterNotFoundException",
+      "lines": 46,
+      "bytes": 2158,
+      "path": "org/prismlauncher/exception/ParameterNotFoundException.html",
+      "source": "libraries/launcher/org/prismlauncher/exception/ParameterNotFoundException.java"
+    },
+    {
+      "file": "ParseException.java",
+      "package": "org.prismlauncher.exception",
+      "type": "ParseException",
+      "lines": 46,
+      "bytes": 2158,
+      "path": "org/prismlauncher/exception/ParseException.html",
+      "source": "libraries/launcher/org/prismlauncher/exception/ParseException.java"
+    },
+    {
+      "file": "Launcher.java",
+      "package": "org.prismlauncher.launcher",
+      "type": "Launcher",
+      "lines": 42,
+      "bytes": 1952,
+      "path": "org/prismlauncher/launcher/Launcher.html",
+      "source": "libraries/launcher/org/prismlauncher/launcher/Launcher.java"
+    },
+    {
+      "file": "AbstractLauncher.java",
+      "package": "org.prismlauncher.launcher.impl",
+      "type": "AbstractLauncher",
+      "lines": 109,
+      "bytes": 4451,
+      "path": "org/prismlauncher/launcher/impl/AbstractLauncher.html",
+      "source": "libraries/launcher/org/prismlauncher/launcher/impl/AbstractLauncher.java"
+    },
+    {
+      "file": "StandardLauncher.java",
+      "package": "org.prismlauncher.launcher.impl",
+      "type": "StandardLauncher",
+      "lines": 117,
+      "bytes": 5063,
+      "path": "org/prismlauncher/launcher/impl/StandardLauncher.html",
+      "source": "libraries/launcher/org/prismlauncher/launcher/impl/StandardLauncher.java"
+    },
+    {
+      "file": "LegacyProxy.java",
+      "package": "org.prismlauncher.legacy",
+      "type": "LegacyProxy",
+      "lines": 66,
+      "bytes": 2938,
+      "path": "org/prismlauncher/legacy/LegacyProxy.html",
+      "source": "libraries/launcher/org/prismlauncher/legacy/LegacyProxy.java"
+    },
+    {
+      "file": "Parameters.java",
+      "package": "org.prismlauncher.utils",
+      "type": "Parameters",
+      "lines": 114,
+      "bytes": 4039,
+      "path": "org/prismlauncher/utils/Parameters.html",
+      "source": "libraries/launcher/org/prismlauncher/utils/Parameters.java"
+    },
+    {
+      "file": "ReflectionUtils.java",
+      "package": "org.prismlauncher.utils",
+      "type": "ReflectionUtils",
+      "lines": 90,
+      "bytes": 3940,
+      "path": "org/prismlauncher/utils/ReflectionUtils.html",
+      "source": "libraries/launcher/org/prismlauncher/utils/ReflectionUtils.java"
+    },
+    {
+      "file": "Level.java",
+      "package": "org.prismlauncher.utils.logging",
+      "type": "Level",
+      "lines": 58,
+      "bytes": 2154,
+      "path": "org/prismlauncher/utils/logging/Level.html",
+      "source": "libraries/launcher/org/prismlauncher/utils/logging/Level.java"
+    },
+    {
+      "file": "Log.java",
+      "package": "org.prismlauncher.utils.logging",
+      "type": "Log",
+      "lines": 102,
+      "bytes": 3613,
+      "path": "org/prismlauncher/utils/logging/Log.html",
+      "source": "libraries/launcher/org/prismlauncher/utils/logging/Log.java"
+    }
+  ]
+}

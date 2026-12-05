@@ -1,0 +1,266 @@
+{
+  "fabric": [
+    {
+      "version": "0.17.2",
+      "stable": true
+    },
+    {
+      "version": "0.17.1",
+      "stable": true
+    },
+    {
+      "version": "0.17.0",
+      "stable": true
+    },
+    {
+      "version": "0.16.14",
+      "stable": true
+    },
+    {
+      "version": "0.16.10",
+      "stable": true
+    },
+    {
+      "version": "0.16.9",
+      "stable": true
+    },
+    {
+      "version": "0.16.5",
+      "stable": true
+    },
+    {
+      "version": "0.16.0",
+      "stable": true
+    },
+    {
+      "version": "0.15.11",
+      "stable": true
+    },
+    {
+      "version": "0.15.6",
+      "stable": true
+    },
+    {
+      "version": "0.15.0",
+      "stable": true
+    },
+    {
+      "version": "0.14.25",
+      "stable": true
+    },
+    {
+      "version": "0.14.21",
+      "stable": true
+    },
+    {
+      "version": "0.14.11",
+      "stable": true
+    },
+    {
+      "version": "0.13.3",
+      "stable": true
+    },
+    {
+      "version": "0.12.12",
+      "stable": true
+    }
+  ],
+  "quilt": [
+    {
+      "version": "0.27.1",
+      "stable": true
+    },
+    {
+      "version": "0.27.0",
+      "stable": true
+    },
+    {
+      "version": "0.26.4",
+      "stable": true
+    },
+    {
+      "version": "0.26.0",
+      "stable": true
+    },
+    {
+      "version": "0.25.0",
+      "stable": true
+    },
+    {
+      "version": "0.24.0",
+      "stable": true
+    },
+    {
+      "version": "0.23.1",
+      "stable": true
+    },
+    {
+      "version": "0.22.0",
+      "stable": true
+    },
+    {
+      "version": "0.20.0",
+      "stable": true
+    }
+  ],
+  "forge": [
+    {
+      "version": "58.0.5",
+      "stable": true
+    },
+    {
+      "version": "58.0.4",
+      "stable": true
+    },
+    {
+      "version": "58.0.0",
+      "stable": true
+    },
+    {
+      "version": "57.0.3",
+      "stable": true
+    },
+    {
+      "version": "56.0.1",
+      "stable": true
+    },
+    {
+      "version": "55.1.0",
+      "stable": true
+    },
+    {
+      "version": "54.1.9",
+      "stable": true
+    },
+    {
+      "version": "53.0.0",
+      "stable": true
+    },
+    {
+      "version": "52.0.2",
+      "stable": true
+    },
+    {
+      "version": "51.0.33",
+      "stable": true
+    },
+    {
+      "version": "50.1.0",
+      "stable": true
+    },
+    {
+      "version": "49.0.3",
+      "stable": true
+    },
+    {
+      "version": "48.1.0",
+      "stable": true
+    },
+    {
+      "version": "47.4.0",
+      "stable": true
+    },
+    {
+      "version": "47.2.0",
+      "stable": true
+    },
+    {
+      "version": "46.0.14",
+      "stable": true
+    },
+    {
+      "version": "45.1.0",
+      "stable": true
+    },
+    {
+      "version": "44.1.23",
+      "stable": true
+    },
+    {
+      "version": "43.3.13",
+      "stable": true
+    },
+    {
+      "version": "41.1.0",
+      "stable": true
+    },
+    {
+      "version": "40.2.0",
+      "stable": true
+    },
+    {
+      "version": "39.1.2",
+      "stable": true
+    },
+    {
+      "version": "38.0.17",
+      "stable": true
+    },
+    {
+      "version": "36.2.39",
+      "stable": true
+    },
+    {
+      "version": "31.2.57",
+      "stable": true
+    },
+    {
+      "version": "28.1.117",
+      "stable": true
+    }
+  ],
+  "neoforge": [
+    {
+      "version": "21.8.32",
+      "stable": true
+    },
+    {
+      "version": "21.8.20",
+      "stable": true
+    },
+    {
+      "version": "21.8.5",
+      "stable": true
+    },
+    {
+      "version": "21.7.11",
+      "stable": true
+    },
+    {
+      "version": "21.6.4",
+      "stable": true
+    },
+    {
+      "version": "21.5.9",
+      "stable": true
+    },
+    {
+      "version": "21.4.100",
+      "stable": true
+    },
+    {
+      "version": "21.3.56",
+      "stable": true
+    },
+    {
+      "version": "21.2.86",
+      "stable": true
+    },
+    {
+      "version": "21.1.209",
+      "stable": true
+    },
+    {
+      "version": "21.0.167",
+      "stable": true
+    },
+    {
+      "version": "20.6.119",
+      "stable": true
+    },
+    {
+      "version": "20.4.237",
+      "stable": true
+    }
+  ]
+}

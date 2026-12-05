@@ -62,3 +62,14 @@ flatbuild
 
 # Snap
 *.snap
+
+# Web port (Prism Web)
+node_modules/
+dist/
+web/.vite/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# wasm-pack output for the Rust world renderer (npm run wasm:build)
+web/public/wasm/

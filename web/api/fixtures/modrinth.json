@@ -1,0 +1,2294 @@
+{
+  "capturedAt": "2026-11-28",
+  "hits": [
+    {
+      "projectId": "P7dR8mSH",
+      "slug": "fabric-api",
+      "title": "Fabric API",
+      "author": "modmuss50",
+      "description": "Lightweight and modular API providing common hooks and intercompatibility measures utilized by mods using the Fabric toolchain.",
+      "iconUrl": "",
+      "iconSeed": "FA",
+      "accent": "#dbd0b4",
+      "downloads": 738420155,
+      "follows": 219441,
+      "categories": [
+        "Library",
+        "Fabric"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "P7dR8mSH-1.21.8-0",
+          "name": "Fabric API 1.2.0",
+          "versionNumber": "1.2.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt"
+          ],
+          "downloads": 1000,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/P7dR8mSH-1.21.8.jar",
+              "filename": "fabric-api-1.2.0.jar",
+              "size": 120000,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "P7dR8mSH-1.21.4-1",
+          "name": "Fabric API 1.2.1",
+          "versionNumber": "1.2.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt"
+          ],
+          "downloads": 105729,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/P7dR8mSH-1.21.4.jar",
+              "filename": "fabric-api-1.2.1.jar",
+              "size": 120031,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "P7dR8mSH-1.21.1-2",
+          "name": "Fabric API 1.2.2",
+          "versionNumber": "1.2.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt"
+          ],
+          "downloads": 210458,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/P7dR8mSH-1.21.1.jar",
+              "filename": "fabric-api-1.2.2.jar",
+              "size": 120062,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Lightweight and modular API providing common hooks and intercompatibility measures utilized by mods using the Fabric toolchain.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "YL57xq9U",
+      "slug": "iris",
+      "title": "Iris Shaders",
+      "author": "coderbot",
+      "description": "A modern shader pack loader for Minecraft, compatible with OptiFine shader packs and designed for performance.",
+      "iconUrl": "",
+      "iconSeed": "IR",
+      "accent": "#4f9bd9",
+      "downloads": 143002211,
+      "follows": 87310,
+      "categories": [
+        "Optimization",
+        "Fabric",
+        "NeoForge"
+      ],
+      "loaders": [
+        "fabric",
+        "neoforge"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "YL57xq9U-1.21.8-0",
+          "name": "Iris Shaders 1.3.0",
+          "versionNumber": "1.3.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "downloads": 8919,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/YL57xq9U-1.21.8.jar",
+              "filename": "iris-1.3.0.jar",
+              "size": 120977,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "YL57xq9U-1.21.4-1",
+          "name": "Iris Shaders 1.3.1",
+          "versionNumber": "1.3.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "downloads": 113648,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/YL57xq9U-1.21.4.jar",
+              "filename": "iris-1.3.1.jar",
+              "size": 121008,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "YL57xq9U-1.21.1-2",
+          "name": "Iris Shaders 1.3.2",
+          "versionNumber": "1.3.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "downloads": 218377,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/YL57xq9U-1.21.1.jar",
+              "filename": "iris-1.3.2.jar",
+              "size": 121039,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A modern shader pack loader for Minecraft, compatible with OptiFine shader packs and designed for performance.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "AANobbMI",
+      "slug": "sodium",
+      "title": "Sodium",
+      "author": "jellysquid3",
+      "description": "A modern rendering engine for Minecraft which greatly improves performance and graphical quality.",
+      "iconUrl": "",
+      "iconSeed": "SO",
+      "accent": "#b8d94f",
+      "downloads": 312884412,
+      "follows": 140228,
+      "categories": [
+        "Optimization",
+        "Fabric"
+      ],
+      "loaders": [
+        "fabric",
+        "neoforge",
+        "quilt"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "AANobbMI-1.21.8-0",
+          "name": "Sodium 1.4.0",
+          "versionNumber": "1.4.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge",
+            "quilt"
+          ],
+          "downloads": 16838,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/AANobbMI/versions/AANobbMI-1.21.8.jar",
+              "filename": "sodium-1.4.0.jar",
+              "size": 121954,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "AANobbMI-1.21.4-1",
+          "name": "Sodium 1.4.1",
+          "versionNumber": "1.4.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge",
+            "quilt"
+          ],
+          "downloads": 121567,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/AANobbMI/versions/AANobbMI-1.21.4.jar",
+              "filename": "sodium-1.4.1.jar",
+              "size": 121985,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "AANobbMI-1.21.1-2",
+          "name": "Sodium 1.4.2",
+          "versionNumber": "1.4.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge",
+            "quilt"
+          ],
+          "downloads": 226296,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/AANobbMI/versions/AANobbMI-1.21.1.jar",
+              "filename": "sodium-1.4.2.jar",
+              "size": 122016,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A modern rendering engine for Minecraft which greatly improves performance and graphical quality.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "1IjD5062",
+      "slug": "modmenu",
+      "title": "Mod Menu",
+      "author": "Prospector",
+      "description": "Adds a mod menu to view the list of mods you have installed, with per-mod configuration screens.",
+      "iconUrl": "",
+      "iconSeed": "MO",
+      "accent": "#7a5cd6",
+      "downloads": 264553901,
+      "follows": 50114,
+      "categories": [
+        "Utility",
+        "Fabric"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "1IjD5062-1.21.8-0",
+          "name": "Mod Menu 1.5.0",
+          "versionNumber": "1.5.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt"
+          ],
+          "downloads": 24757,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1IjD5062/versions/1IjD5062-1.21.8.jar",
+              "filename": "modmenu-1.5.0.jar",
+              "size": 122931,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "1IjD5062-1.21.4-1",
+          "name": "Mod Menu 1.5.1",
+          "versionNumber": "1.5.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt"
+          ],
+          "downloads": 129486,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1IjD5062/versions/1IjD5062-1.21.4.jar",
+              "filename": "modmenu-1.5.1.jar",
+              "size": 122962,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "1IjD5062-1.21.1-2",
+          "name": "Mod Menu 1.5.2",
+          "versionNumber": "1.5.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt"
+          ],
+          "downloads": 234215,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1IjD5062/versions/1IjD5062-1.21.1.jar",
+              "filename": "modmenu-1.5.2.jar",
+              "size": 122993,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Adds a mod menu to view the list of mods you have installed, with per-mod configuration screens.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "P3R8sXtD",
+      "slug": "jei",
+      "title": "Just Enough Items",
+      "author": "mezz",
+      "description": "JEI is an item and recipe viewing mod for Minecraft, built from the ground up for stability and performance.",
+      "iconUrl": "",
+      "iconSeed": "JU",
+      "accent": "#d9a34f",
+      "downloads": 198442011,
+      "follows": 44102,
+      "categories": [
+        "Utility",
+        "Forge",
+        "NeoForge"
+      ],
+      "loaders": [
+        "forge",
+        "neoforge",
+        "fabric"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1",
+        "1.20.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "P3R8sXtD-1.21.8-0",
+          "name": "Just Enough Items 1.6.0",
+          "versionNumber": "1.6.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 32676,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/P3R8sXtD/versions/P3R8sXtD-1.21.8.jar",
+              "filename": "jei-1.6.0.jar",
+              "size": 123908,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "P3R8sXtD-1.21.1-1",
+          "name": "Just Enough Items 1.6.1",
+          "versionNumber": "1.6.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 137405,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/P3R8sXtD/versions/P3R8sXtD-1.21.1.jar",
+              "filename": "jei-1.6.1.jar",
+              "size": 123939,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "P3R8sXtD-1.20.1-2",
+          "name": "Just Enough Items 1.6.2",
+          "versionNumber": "1.6.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 242134,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/P3R8sXtD/versions/P3R8sXtD-1.20.1.jar",
+              "filename": "jei-1.6.2.jar",
+              "size": 123970,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "JEI is an item and recipe viewing mod for Minecraft, built from the ground up for stability and performance.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "mOgUt4GM",
+      "slug": "modmenu-2",
+      "title": "Create",
+      "author": "simibubi",
+      "description": "Aesthetic technology that empowers the player. Rotational power, contraptions, trains and automated engineering.",
+      "iconUrl": "",
+      "iconSeed": "CR",
+      "accent": "#e0b04a",
+      "downloads": 132445902,
+      "follows": 99214,
+      "categories": [
+        "Technology",
+        "Forge",
+        "NeoForge"
+      ],
+      "loaders": [
+        "forge",
+        "neoforge",
+        "fabric"
+      ],
+      "versions": [
+        "1.21.1",
+        "1.20.1",
+        "1.19.2"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "mOgUt4GM-1.21.1-0",
+          "name": "Create 1.7.0",
+          "versionNumber": "1.7.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 40595,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/mOgUt4GM-1.21.1.jar",
+              "filename": "modmenu-2-1.7.0.jar",
+              "size": 124885,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "mOgUt4GM-1.20.1-1",
+          "name": "Create 1.7.1",
+          "versionNumber": "1.7.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 145324,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/mOgUt4GM-1.20.1.jar",
+              "filename": "modmenu-2-1.7.1.jar",
+              "size": 124916,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "mOgUt4GM-1.19.2-2",
+          "name": "Create 1.7.2",
+          "versionNumber": "1.7.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.19.2"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 250053,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/mOgUt4GM-1.19.2.jar",
+              "filename": "modmenu-2-1.7.2.jar",
+              "size": 124947,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Aesthetic technology that empowers the player. Rotational power, contraptions, trains and automated engineering.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "9s6osm5g",
+      "slug": "cloth-config",
+      "title": "Cloth Config API",
+      "author": "shedaniel",
+      "description": "Configuration library for Minecraft mods, offering a clean config screen builder.",
+      "iconUrl": "",
+      "iconSeed": "CL",
+      "accent": "#5cc2a8",
+      "downloads": 241900112,
+      "follows": 31002,
+      "categories": [
+        "Library",
+        "Fabric",
+        "Forge"
+      ],
+      "loaders": [
+        "fabric",
+        "forge",
+        "neoforge",
+        "quilt"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "9s6osm5g-1.21.8-0",
+          "name": "Cloth Config API 1.8.0",
+          "versionNumber": "1.8.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge",
+            "quilt"
+          ],
+          "downloads": 48514,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/9s6osm5g-1.21.8.jar",
+              "filename": "cloth-config-1.8.0.jar",
+              "size": 125862,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "9s6osm5g-1.21.4-1",
+          "name": "Cloth Config API 1.8.1",
+          "versionNumber": "1.8.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge",
+            "quilt"
+          ],
+          "downloads": 153243,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/9s6osm5g-1.21.4.jar",
+              "filename": "cloth-config-1.8.1.jar",
+              "size": 125893,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "9s6osm5g-1.21.1-2",
+          "name": "Cloth Config API 1.8.2",
+          "versionNumber": "1.8.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge",
+            "quilt"
+          ],
+          "downloads": 257972,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/9s6osm5g-1.21.1.jar",
+              "filename": "cloth-config-1.8.2.jar",
+              "size": 125924,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Configuration library for Minecraft mods, offering a clean config screen builder.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "u6dRKJwZ",
+      "slug": "lithium",
+      "title": "Lithium",
+      "author": "jellysquid3",
+      "description": "No-compromises game logic and performance optimization mod that works on both the client and server.",
+      "iconUrl": "",
+      "iconSeed": "LI",
+      "accent": "#7fd0f2",
+      "downloads": 175620331,
+      "follows": 61200,
+      "categories": [
+        "Optimization",
+        "Fabric",
+        "NeoForge"
+      ],
+      "loaders": [
+        "fabric",
+        "quilt",
+        "neoforge"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "u6dRKJwZ-1.21.8-0",
+          "name": "Lithium 1.9.0",
+          "versionNumber": "1.9.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt",
+            "neoforge"
+          ],
+          "downloads": 56433,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/u6dRKJwZ-1.21.8.jar",
+              "filename": "lithium-1.9.0.jar",
+              "size": 126839,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "u6dRKJwZ-1.21.4-1",
+          "name": "Lithium 1.9.1",
+          "versionNumber": "1.9.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt",
+            "neoforge"
+          ],
+          "downloads": 161162,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/u6dRKJwZ-1.21.4.jar",
+              "filename": "lithium-1.9.1.jar",
+              "size": 126870,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "u6dRKJwZ-1.21.1-2",
+          "name": "Lithium 1.9.2",
+          "versionNumber": "1.9.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "quilt",
+            "neoforge"
+          ],
+          "downloads": 265891,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/u6dRKJwZ-1.21.1.jar",
+              "filename": "lithium-1.9.2.jar",
+              "size": 126901,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "No-compromises game logic and performance optimization mod that works on both the client and server.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "gvQqBUqZ",
+      "slug": "sodium-extra",
+      "title": "Sodium Extra",
+      "author": "FlashyReese",
+      "description": "Features that shouldn't be in Sodium, like fog control, particles toggles and entity distance settings.",
+      "iconUrl": "",
+      "iconSeed": "SO",
+      "accent": "#f28fb7",
+      "downloads": 91200441,
+      "follows": 22110,
+      "categories": [
+        "Optimization",
+        "Fabric"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "gvQqBUqZ-1.21.8-0",
+          "name": "Sodium Extra 1.10.0",
+          "versionNumber": "1.10.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 64352,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/gvQqBUqZ-1.21.8.jar",
+              "filename": "sodium-extra-1.10.0.jar",
+              "size": 127816,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "gvQqBUqZ-1.21.4-1",
+          "name": "Sodium Extra 1.10.1",
+          "versionNumber": "1.10.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 169081,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/gvQqBUqZ-1.21.4.jar",
+              "filename": "sodium-extra-1.10.1.jar",
+              "size": 127847,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "gvQqBUqZ-1.21.1-2",
+          "name": "Sodium Extra 1.10.2",
+          "versionNumber": "1.10.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 273810,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/gvQqBUqZ-1.21.1.jar",
+              "filename": "sodium-extra-1.10.2.jar",
+              "size": 127878,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Features that shouldn't be in Sodium, like fog control, particles toggles and entity distance settings.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "Rr5lXpFB",
+      "slug": "apple-skin",
+      "title": "AppleSkin",
+      "author": "squeek502",
+      "description": "Adds food-related HUD information: hunger and saturation values, plus the effects of food you are holding.",
+      "iconUrl": "",
+      "iconSeed": "AP",
+      "accent": "#e06a6a",
+      "downloads": 89440211,
+      "follows": 18990,
+      "categories": [
+        "Utility",
+        "Fabric",
+        "Forge"
+      ],
+      "loaders": [
+        "fabric",
+        "forge",
+        "neoforge"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1",
+        "1.20.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "Rr5lXpFB-1.21.8-0",
+          "name": "AppleSkin 1.11.0",
+          "versionNumber": "1.11.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge"
+          ],
+          "downloads": 72271,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/Rr5lXpFB/versions/Rr5lXpFB-1.21.8.jar",
+              "filename": "apple-skin-1.11.0.jar",
+              "size": 128793,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "Rr5lXpFB-1.21.1-1",
+          "name": "AppleSkin 1.11.1",
+          "versionNumber": "1.11.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge"
+          ],
+          "downloads": 177000,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/Rr5lXpFB/versions/Rr5lXpFB-1.21.1.jar",
+              "filename": "apple-skin-1.11.1.jar",
+              "size": 128824,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "Rr5lXpFB-1.20.1-2",
+          "name": "AppleSkin 1.11.2",
+          "versionNumber": "1.11.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge"
+          ],
+          "downloads": 281729,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/Rr5lXpFB/versions/Rr5lXpFB-1.20.1.jar",
+              "filename": "apple-skin-1.11.2.jar",
+              "size": 128855,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Adds food-related HUD information: hunger and saturation values, plus the effects of food you are holding.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "XpXpXpXp",
+      "slug": "journeymap",
+      "title": "JourneyMap",
+      "author": "techbrew",
+      "description": "Real-time mapping in game or in a web browser as you explore, with waypoints and death markers.",
+      "iconUrl": "",
+      "iconSeed": "JO",
+      "accent": "#6ac2a0",
+      "downloads": 76220114,
+      "follows": 26330,
+      "categories": [
+        "Utility",
+        "Adventure"
+      ],
+      "loaders": [
+        "forge",
+        "neoforge",
+        "fabric"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1",
+        "1.20.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "XpXpXpXp-1.21.8-0",
+          "name": "JourneyMap 1.12.0",
+          "versionNumber": "1.12.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 80190,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/XpXpXpXp/versions/XpXpXpXp-1.21.8.jar",
+              "filename": "journeymap-1.12.0.jar",
+              "size": 129770,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "XpXpXpXp-1.21.1-1",
+          "name": "JourneyMap 1.12.1",
+          "versionNumber": "1.12.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 184919,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/XpXpXpXp/versions/XpXpXpXp-1.21.1.jar",
+              "filename": "journeymap-1.12.1.jar",
+              "size": 129801,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "XpXpXpXp-1.20.1-2",
+          "name": "JourneyMap 1.12.2",
+          "versionNumber": "1.12.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "forge",
+            "neoforge",
+            "fabric"
+          ],
+          "downloads": 289648,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/XpXpXpXp/versions/XpXpXpXp-1.20.1.jar",
+              "filename": "journeymap-1.12.2.jar",
+              "size": 129832,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Real-time mapping in game or in a web browser as you explore, with waypoints and death markers.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "hYyQzYqH",
+      "slug": "distant-horizons",
+      "title": "Distant Horizons",
+      "author": "jeseibel",
+      "description": "A Level-of-Detail rewrite that lets you see incredibly far into the distance without destroying your framerate.",
+      "iconUrl": "",
+      "iconSeed": "DI",
+      "accent": "#8fb0f2",
+      "downloads": 58200411,
+      "follows": 40122,
+      "categories": [
+        "Optimization",
+        "Fabric",
+        "Forge"
+      ],
+      "loaders": [
+        "fabric",
+        "forge",
+        "neoforge"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1"
+      ],
+      "type": "mod",
+      "versionList": [
+        {
+          "id": "hYyQzYqH-1.21.8-0",
+          "name": "Distant Horizons 1.13.0",
+          "versionNumber": "1.13.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge"
+          ],
+          "downloads": 88109,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/hYyQzYqH/versions/hYyQzYqH-1.21.8.jar",
+              "filename": "distant-horizons-1.13.0.jar",
+              "size": 130747,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "hYyQzYqH-1.21.4-1",
+          "name": "Distant Horizons 1.13.1",
+          "versionNumber": "1.13.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge"
+          ],
+          "downloads": 192838,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/hYyQzYqH/versions/hYyQzYqH-1.21.4.jar",
+              "filename": "distant-horizons-1.13.1.jar",
+              "size": 130778,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "hYyQzYqH-1.21.1-2",
+          "name": "Distant Horizons 1.13.2",
+          "versionNumber": "1.13.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "forge",
+            "neoforge"
+          ],
+          "downloads": 297567,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/hYyQzYqH/versions/hYyQzYqH-1.21.1.jar",
+              "filename": "distant-horizons-1.13.2.jar",
+              "size": 130809,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A Level-of-Detail rewrite that lets you see incredibly far into the distance without destroying your framerate.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "1KVo5zza",
+      "slug": "fabulously-optimized",
+      "title": "Fabulously Optimized",
+      "author": "robotkoer",
+      "description": "A simple, fast, and stable performance-focused modpack that keeps vanilla features. Runs great on low-end PCs.",
+      "iconUrl": "",
+      "iconSeed": "FA",
+      "accent": "#6bd6a3",
+      "downloads": 114002211,
+      "follows": 48210,
+      "categories": [
+        "Optimization",
+        "Lightweight"
+      ],
+      "loaders": [
+        "fabric"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.4",
+        "1.21.1",
+        "1.20.1"
+      ],
+      "type": "modpack",
+      "versionList": [
+        {
+          "id": "1KVo5zza-1.21.8-0",
+          "name": "Fabulously Optimized 1.0.0",
+          "versionNumber": "1.0.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 1000,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1KVo5zza/versions/1KVo5zza-1.21.8.jar",
+              "filename": "fabulously-optimized-1.0.0.zip",
+              "size": 120000,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "1KVo5zza-1.21.4-1",
+          "name": "Fabulously Optimized 1.1.1",
+          "versionNumber": "1.1.1",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.4"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 105729,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1KVo5zza/versions/1KVo5zza-1.21.4.jar",
+              "filename": "fabulously-optimized-1.1.1.zip",
+              "size": 120031,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "1KVo5zza-1.21.1-2",
+          "name": "Fabulously Optimized 1.2.2",
+          "versionNumber": "1.2.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 210458,
+          "datePublished": "2026-09-18T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1KVo5zza/versions/1KVo5zza-1.21.1.jar",
+              "filename": "fabulously-optimized-1.2.2.zip",
+              "size": 120062,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "1KVo5zza-1.20.1-3",
+          "name": "Fabulously Optimized 1.3.3",
+          "versionNumber": "1.3.3",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "downloads": 315187,
+          "datePublished": "2026-08-23T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/1KVo5zza/versions/1KVo5zza-1.20.1.jar",
+              "filename": "fabulously-optimized-1.3.3.zip",
+              "size": 120093,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A simple, fast, and stable performance-focused modpack that keeps vanilla features. Runs great on low-end PCs.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "9aC9b8f7",
+      "slug": "create-above-and-beyond",
+      "title": "Create: Above and Beyond",
+      "author": "simibubi",
+      "description": "A technology-focused questing pack built around Create's rotational power and automation systems.",
+      "iconUrl": "",
+      "iconSeed": "CR",
+      "accent": "#e0b04a",
+      "downloads": 44300211,
+      "follows": 30880,
+      "categories": [
+        "Technology",
+        "Questing"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "versions": [
+        "1.18.2",
+        "1.16.5"
+      ],
+      "type": "modpack",
+      "versionList": [
+        {
+          "id": "9aC9b8f7-1.18.2-0",
+          "name": "Create: Above and Beyond 2.0.3",
+          "versionNumber": "2.0.3",
+          "versionType": "release",
+          "gameVersions": [
+            "1.18.2"
+          ],
+          "loaders": [
+            "forge"
+          ],
+          "downloads": 8919,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/9aC9b8f7/versions/9aC9b8f7-1.18.2.jar",
+              "filename": "create-above-and-beyond-2.0.3.zip",
+              "size": 120977,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "9aC9b8f7-1.16.5-1",
+          "name": "Create: Above and Beyond 2.1.4",
+          "versionNumber": "2.1.4",
+          "versionType": "release",
+          "gameVersions": [
+            "1.16.5"
+          ],
+          "loaders": [
+            "forge"
+          ],
+          "downloads": 113648,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/9aC9b8f7/versions/9aC9b8f7-1.16.5.jar",
+              "filename": "create-above-and-beyond-2.1.4.zip",
+              "size": 121008,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A technology-focused questing pack built around Create's rotational power and automation systems.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "bB9d3T3d",
+      "slug": "atm10",
+      "title": "All the Mods 10",
+      "author": "ATM Team",
+      "description": "Kitchen-sink pack with 400+ mods spanning tech, magic, exploration and questing. The kitchen sink, fully plumbed.",
+      "iconUrl": "",
+      "iconSeed": "AL",
+      "accent": "#c774d6",
+      "downloads": 27100911,
+      "follows": 21100,
+      "categories": [
+        "Adventure",
+        "Technology",
+        "Kitchen Sink"
+      ],
+      "loaders": [
+        "neoforge"
+      ],
+      "versions": [
+        "1.21.1"
+      ],
+      "type": "modpack",
+      "versionList": [
+        {
+          "id": "bB9d3T3d-1.21.1-0",
+          "name": "All the Mods 10 3.0.6",
+          "versionNumber": "3.0.6",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "neoforge"
+          ],
+          "downloads": 16838,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/bB9d3T3d/versions/bB9d3T3d-1.21.1.jar",
+              "filename": "atm10-3.0.6.zip",
+              "size": 121954,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Kitchen-sink pack with 400+ mods spanning tech, magic, exploration and questing. The kitchen sink, fully plumbed.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "7d3d4t29",
+      "slug": "better-mc3",
+      "title": "Better MC [FORGE] BMC3",
+      "author": "Luna Pixel",
+      "description": "A questing and exploration pack with new biomes, dungeons and bosses, tuned to stay playable.",
+      "iconUrl": "",
+      "iconSeed": "BE",
+      "accent": "#7a9fd6",
+      "downloads": 19880911,
+      "follows": 15400,
+      "categories": [
+        "Adventure",
+        "Exploration"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "versions": [
+        "1.20.1",
+        "1.19.2"
+      ],
+      "type": "modpack",
+      "versionList": [
+        {
+          "id": "7d3d4t29-1.20.1-0",
+          "name": "Better MC [FORGE] BMC3 4.0.9",
+          "versionNumber": "4.0.9",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "forge"
+          ],
+          "downloads": 24757,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/7d3d4t29/versions/7d3d4t29-1.20.1.jar",
+              "filename": "better-mc3-4.0.9.zip",
+              "size": 122931,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "7d3d4t29-1.19.2-1",
+          "name": "Better MC [FORGE] BMC3 4.1.0",
+          "versionNumber": "4.1.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.19.2"
+          ],
+          "loaders": [
+            "forge"
+          ],
+          "downloads": 129486,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/7d3d4t29/versions/7d3d4t29-1.19.2.jar",
+              "filename": "better-mc3-4.1.0.zip",
+              "size": 122962,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A questing and exploration pack with new biomes, dungeons and bosses, tuned to stay playable.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "5ff1b9e2",
+      "slug": "cobblemon-official",
+      "title": "Cobblemon Official Modpack",
+      "author": "Cobblemon",
+      "description": "Catch, battle and train Pokémon-style creatures in Minecraft with the Cobblemon mod and friends.",
+      "iconUrl": "",
+      "iconSeed": "CO",
+      "accent": "#d66a8f",
+      "downloads": 15220411,
+      "follows": 29400,
+      "categories": [
+        "Adventure",
+        "Magic"
+      ],
+      "loaders": [
+        "fabric",
+        "neoforge"
+      ],
+      "versions": [
+        "1.21.1",
+        "1.20.1"
+      ],
+      "type": "modpack",
+      "versionList": [
+        {
+          "id": "5ff1b9e2-1.21.1-0",
+          "name": "Cobblemon Official Modpack 5.0.2",
+          "versionNumber": "5.0.2",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "downloads": 32676,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/5ff1b9e2/versions/5ff1b9e2-1.21.1.jar",
+              "filename": "cobblemon-official-5.0.2.zip",
+              "size": 123908,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "5ff1b9e2-1.20.1-1",
+          "name": "Cobblemon Official Modpack 5.1.3",
+          "versionNumber": "5.1.3",
+          "versionType": "release",
+          "gameVersions": [
+            "1.20.1"
+          ],
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "downloads": 137405,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/5ff1b9e2/versions/5ff1b9e2-1.20.1.jar",
+              "filename": "cobblemon-official-5.1.3.zip",
+              "size": 123939,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Catch, battle and train Pokémon-style creatures in Minecraft with the Cobblemon mod and friends.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "0d8a2c31",
+      "slug": "vault-hunters-3",
+      "title": "Vault Hunters 3",
+      "author": "Iskall85",
+      "description": "RPG-style progression in procedurally generated vaults, with loot, skills and abilities to grind.",
+      "iconUrl": "",
+      "iconSeed": "VA",
+      "accent": "#6ad6c2",
+      "downloads": 11220911,
+      "follows": 18600,
+      "categories": [
+        "Adventure",
+        "RPG"
+      ],
+      "loaders": [
+        "forge"
+      ],
+      "versions": [
+        "1.18.2"
+      ],
+      "type": "modpack",
+      "versionList": [
+        {
+          "id": "0d8a2c31-1.18.2-0",
+          "name": "Vault Hunters 3 6.0.5",
+          "versionNumber": "6.0.5",
+          "versionType": "release",
+          "gameVersions": [
+            "1.18.2"
+          ],
+          "loaders": [
+            "forge"
+          ],
+          "downloads": 40595,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/0d8a2c31/versions/0d8a2c31-1.18.2.jar",
+              "filename": "vault-hunters-3-6.0.5.zip",
+              "size": 124885,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "RPG-style progression in procedurally generated vaults, with loot, skills and abilities to grind.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "SH10000",
+      "slug": "complementary-reimagined",
+      "title": "Complementary Reimagined",
+      "author": "EminGT",
+      "description": "Clean, well-balanced shader pack with excellent performance and matching vanilla aesthetics.",
+      "iconUrl": "",
+      "iconSeed": "CO",
+      "accent": "#7c5cff",
+      "downloads": 300000,
+      "follows": 1000,
+      "categories": [],
+      "loaders": [
+        "iris"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1"
+      ],
+      "type": "shader",
+      "versionList": [
+        {
+          "id": "SH10000-1.21.8-0",
+          "name": "Complementary Reimagined r1.0",
+          "versionNumber": "r1.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 1000,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.8.jar",
+              "filename": "complementary-reimagined-r1.0.zip",
+              "size": 120000,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "SH10000-1.21.1-1",
+          "name": "Complementary Reimagined r0.4",
+          "versionNumber": "r0.4",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 105729,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.1.jar",
+              "filename": "complementary-reimagined-r0.4.zip",
+              "size": 120031,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Clean, well-balanced shader pack with excellent performance and matching vanilla aesthetics.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "SH10000",
+      "slug": "bsl-shaders",
+      "title": "BSL Shaders",
+      "author": "capttatsu",
+      "description": "Classic stylised shader pack with soft lighting, waving foliage and custom sky.",
+      "iconUrl": "",
+      "iconSeed": "BS",
+      "accent": "#4bd6a3",
+      "downloads": 824287,
+      "follows": 8919,
+      "categories": [],
+      "loaders": [
+        "iris"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1"
+      ],
+      "type": "shader",
+      "versionList": [
+        {
+          "id": "SH10000-1.21.8-0",
+          "name": "BSL Shaders r2.0",
+          "versionNumber": "r2.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 8919,
+          "datePublished": "2026-11-09T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.8.jar",
+              "filename": "bsl-shaders-r2.0.zip",
+              "size": 120977,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "SH10000-1.21.1-1",
+          "name": "BSL Shaders r1.4",
+          "versionNumber": "r1.4",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 113648,
+          "datePublished": "2026-10-14T02:39:17.245Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.1.jar",
+              "filename": "bsl-shaders-r1.4.zip",
+              "size": 121008,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Classic stylised shader pack with soft lighting, waving foliage and custom sky.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "SH10000",
+      "slug": "sildur-s-vibrant-shaders",
+      "title": "Sildur's Vibrant Shaders",
+      "author": "Sildur",
+      "description": "Highly customisable shader pack, from lightweight to extreme, with vibrant lighting.",
+      "iconUrl": "",
+      "iconSeed": "SI",
+      "accent": "#f2a34b",
+      "downloads": 1348574,
+      "follows": 16838,
+      "categories": [],
+      "loaders": [
+        "iris"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1"
+      ],
+      "type": "shader",
+      "versionList": [
+        {
+          "id": "SH10000-1.21.8-0",
+          "name": "Sildur's Vibrant Shaders r3.0",
+          "versionNumber": "r3.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 16838,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.8.jar",
+              "filename": "sildur-s-vibrant-shaders-r3.0.zip",
+              "size": 121954,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "SH10000-1.21.1-1",
+          "name": "Sildur's Vibrant Shaders r2.4",
+          "versionNumber": "r2.4",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 121567,
+          "datePublished": "2026-10-14T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.1.jar",
+              "filename": "sildur-s-vibrant-shaders-r2.4.zip",
+              "size": 121985,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Highly customisable shader pack, from lightweight to extreme, with vibrant lighting.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "SH10000",
+      "slug": "photon-shader",
+      "title": "Photon Shader",
+      "author": "SixthSurge",
+      "description": "Ray-traced-quality lighting effects with a focus on realistic sun/moon shadows and volumetrics.",
+      "iconUrl": "",
+      "iconSeed": "PH",
+      "accent": "#5cb8f2",
+      "downloads": 1872861,
+      "follows": 24757,
+      "categories": [],
+      "loaders": [
+        "iris"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1"
+      ],
+      "type": "shader",
+      "versionList": [
+        {
+          "id": "SH10000-1.21.8-0",
+          "name": "Photon Shader r4.0",
+          "versionNumber": "r4.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 24757,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.8.jar",
+              "filename": "photon-shader-r4.0.zip",
+              "size": 122931,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "SH10000-1.21.1-1",
+          "name": "Photon Shader r3.4",
+          "versionNumber": "r3.4",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 129486,
+          "datePublished": "2026-10-14T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.1.jar",
+              "filename": "photon-shader-r3.4.zip",
+              "size": 122962,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Ray-traced-quality lighting effects with a focus on realistic sun/moon shadows and volumetrics.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "SH10000",
+      "slug": "makeup-ultra-fast",
+      "title": "MakeUp - Ultra Fast",
+      "author": "XT_Xur",
+      "description": "Designed for low-end machines: full shader features at a fraction of the cost.",
+      "iconUrl": "",
+      "iconSeed": "MA",
+      "accent": "#f26a9a",
+      "downloads": 2397148,
+      "follows": 32676,
+      "categories": [],
+      "loaders": [
+        "iris"
+      ],
+      "versions": [
+        "1.21.8",
+        "1.21.1"
+      ],
+      "type": "shader",
+      "versionList": [
+        {
+          "id": "SH10000-1.21.8-0",
+          "name": "MakeUp - Ultra Fast r5.0",
+          "versionNumber": "r5.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 32676,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.8.jar",
+              "filename": "makeup-ultra-fast-r5.0.zip",
+              "size": 123908,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        },
+        {
+          "id": "SH10000-1.21.1-1",
+          "name": "MakeUp - Ultra Fast r4.4",
+          "versionNumber": "r4.4",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "iris"
+          ],
+          "downloads": 137405,
+          "datePublished": "2026-10-14T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/SH10000/versions/SH10000-1.21.1.jar",
+              "filename": "makeup-ultra-fast-r4.4.zip",
+              "size": 123939,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Designed for low-end machines: full shader features at a fraction of the cost.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "RE10000",
+      "slug": "faithful-32x",
+      "title": "Faithful 32x",
+      "author": "Faithful Team",
+      "description": "Doubles the resolution of every vanilla texture while keeping the original art direction.",
+      "iconUrl": "",
+      "iconSeed": "FA",
+      "accent": "#7c5cff",
+      "downloads": 200000,
+      "follows": 1000,
+      "categories": [],
+      "loaders": [
+        "minecraft"
+      ],
+      "versions": [
+        "1.21.8"
+      ],
+      "type": "resourcepack",
+      "versionList": [
+        {
+          "id": "RE10000-1.21.8-0",
+          "name": "Faithful 32x 20.0",
+          "versionNumber": "20.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "minecraft"
+          ],
+          "downloads": 1000,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/RE10000/versions/RE10000-1.21.8.jar",
+              "filename": "faithful-32x-20.0.zip",
+              "size": 120000,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Doubles the resolution of every vanilla texture while keeping the original art direction.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "RE10000",
+      "slug": "fresh-animations",
+      "title": "Fresh Animations",
+      "author": "FreshLX",
+      "description": "OptiFine-style animated mob models that breathe life into every creature.",
+      "iconUrl": "",
+      "iconSeed": "FR",
+      "accent": "#4bd6a3",
+      "downloads": 724287,
+      "follows": 8919,
+      "categories": [],
+      "loaders": [
+        "minecraft"
+      ],
+      "versions": [
+        "1.21.8"
+      ],
+      "type": "resourcepack",
+      "versionList": [
+        {
+          "id": "RE10000-1.21.8-0",
+          "name": "Fresh Animations 21.0",
+          "versionNumber": "21.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "minecraft"
+          ],
+          "downloads": 8919,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/RE10000/versions/RE10000-1.21.8.jar",
+              "filename": "fresh-animations-21.0.zip",
+              "size": 120977,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "OptiFine-style animated mob models that breathe life into every creature.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "RE10000",
+      "slug": "stay-true",
+      "title": "Stay True",
+      "author": "Persistence",
+      "description": "A subtle vanilla-plus texture pack that stays true to the original look.",
+      "iconUrl": "",
+      "iconSeed": "ST",
+      "accent": "#f2a34b",
+      "downloads": 1248574,
+      "follows": 16838,
+      "categories": [],
+      "loaders": [
+        "minecraft"
+      ],
+      "versions": [
+        "1.21.8"
+      ],
+      "type": "resourcepack",
+      "versionList": [
+        {
+          "id": "RE10000-1.21.8-0",
+          "name": "Stay True 22.0",
+          "versionNumber": "22.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "minecraft"
+          ],
+          "downloads": 16838,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/RE10000/versions/RE10000-1.21.8.jar",
+              "filename": "stay-true-22.0.zip",
+              "size": 121954,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "A subtle vanilla-plus texture pack that stays true to the original look.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    },
+    {
+      "projectId": "RE10000",
+      "slug": "better-leaves",
+      "title": "Better Leaves",
+      "author": "Motto",
+      "description": "Fixes vanilla leaf block culling so tree canopies look full and lush.",
+      "iconUrl": "",
+      "iconSeed": "BE",
+      "accent": "#5cb8f2",
+      "downloads": 1772861,
+      "follows": 24757,
+      "categories": [],
+      "loaders": [
+        "minecraft"
+      ],
+      "versions": [
+        "1.21.8"
+      ],
+      "type": "resourcepack",
+      "versionList": [
+        {
+          "id": "RE10000-1.21.8-0",
+          "name": "Better Leaves 23.0",
+          "versionNumber": "23.0",
+          "versionType": "release",
+          "gameVersions": [
+            "1.21.8"
+          ],
+          "loaders": [
+            "minecraft"
+          ],
+          "downloads": 24757,
+          "datePublished": "2026-11-09T02:39:17.246Z",
+          "dependencies": [],
+          "files": [
+            {
+              "url": "https://cdn.modrinth.com/data/RE10000/versions/RE10000-1.21.8.jar",
+              "filename": "better-leaves-23.0.zip",
+              "size": 122931,
+              "primary": true,
+              "hashes": {}
+            }
+          ]
+        }
+      ],
+      "body": "Fixes vanilla leaf block culling so tree canopies look full and lush.\n\nThis entry ships with the bundled offline catalogue snapshot so Prism Web stays fully explorable without internet access. When the API can reach Modrinth you get the real description, changelog, gallery and download hashes instead."
+    }
+  ]
+}

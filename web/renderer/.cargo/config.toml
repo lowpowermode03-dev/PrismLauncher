@@ -1,0 +1,5 @@
+# Build for the browser with:
+#   rustup target add wasm32-unknown-unknown
+#   wasm-pack build --target web --release
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "opt-level=s"]

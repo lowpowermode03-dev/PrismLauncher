@@ -1,0 +1,36 @@
+{
+  "name": "prism-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Prism Launcher Web - a browser port of the Prism Launcher instance manager",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 4173",
+    "build": "tsc -b && vite build",
+    "start": "node server.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "java:html": "python3 ../tools/java_to_html.py ../libraries/launcher --out public/java",
+    "wasm:build": "cd renderer && wasm-pack build --target web --release --out-dir ../public/wasm",
+    "wasm:test": "cd renderer && cargo test"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.0.1",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@webgpu/types": "^0.1.51",
+    "jsdom": "^25.0.1",
+    "playwright": "^1.49.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}
