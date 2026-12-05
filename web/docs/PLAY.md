@@ -12,7 +12,7 @@ launcher, so `npm run dev` and `npm start` both give you a playable page.
 | Launcher route | `#/play`, deep links `#/play?server=host&version=26.3` |
 | Versions | 75 protocol versions, 1.8 → 26.3 (default **26.3**) |
 | Renderer | WebGL2 (three.js) + Rust/WASM mesher (`mesherWasm.js`) |
-| Worlds | generated in-browser, saved to IndexedDB, offline-capable |
+| Worlds | generated in-browser, saved to IndexedDB, offline-capable (flat by default, see below) |
 | Licence | MIT, full text at [`public/play/LICENSE.txt`](../public/play/LICENSE.txt) |
 
 ## Online servers: the same bridge mcraft.fun runs
@@ -68,6 +68,37 @@ The client's `SharedArrayBuffer` paths want a cross-origin isolated document, so
 to `/play/` in all three servers (`vite.config.ts`, `server.mjs`, `vercel.json`) —
 putting COEP on the launcher itself would block Modrinth's cross-origin icons.
 
+## Vanilla terrain (and why new worlds start flat)
+
+The `default` world type is the noise generator, which is a faithful port of
+Minecraft's own: it reads `data/minecraft/worldgen/**` out of a datapack. Upstream
+builds that pack from the official client jar, so their site ships Mojang's world
+data. This repository does not redistribute game data, so the bundled pack is an
+empty, valid archive and the build is compiled with
+`WORLDGEN_DATA_AVAILABLE=false` — in that build new worlds start as **flat**
+(superflat, which needs no registry data), because choosing `default` without the
+pack aborts the local server during login:
+
+```
+Internal server error during login phase:
+json@… RandomState@… ChunkGenerator@… LocalGenerator@…
+```
+
+You can supply the real thing from your own installation — the client is written
+to look for `gendata-ext.zip` next to `/play/index.html` and lay it over the
+bundled pack:
+
+```sh
+# extracts data/minecraft/worldgen/** (+ tags) from a client jar you own
+node scripts/build-worldgen-pack.mjs ~/.minecraft/versions/1.21.4/1.21.4.jar
+node scripts/build-play-client.mjs --worldgen-pack public/play/gendata-ext.zip   # optional: rebuild with defaults on
+```
+
+Drop the resulting zip in `public/play/` (or `dist/play/` on an already-built
+tree) and the Play screen stops warning about flat worlds; in the client's world
+setup, `World Type` can then be cycled to `default` for real terrain. A pack you
+place yourself is never committed by the build script's default run.
+
 ## Rebuilding the bundle
 
 Never patch files under `public/play/` by hand; regenerate them:
@@ -87,10 +118,10 @@ Deviations from upstream's release build, all deliberate:
 1. source maps removed (36 MB instead of 80 MB in the repo);
 2. the `cloud.umami.is` analytics script is stripped — this deployment does not
    report usage to a third party;
-3. `generated/mc-worldgen-data.zip` is a placeholder, because the real datapack is
-   downloaded from Mojang at build time and redistributing it is not something this
-   repository does. Anthology/hyphenated worldgen presets will therefore fall back
-   to the built-in generator;
+3. no vanilla worldgen datapack: the bundled archive is empty and the build is
+   compiled with `WORLDGEN_DATA_AVAILABLE=false`, so new worlds default to
+   **flat** instead of crashing in the noise generator (see *Vanilla terrain*
+   above for supplying your own pack);
 4. no Mojang assets, sounds or textures are stored in git — the client fetches the
    textures it needs (or uses its own placeholders).
 

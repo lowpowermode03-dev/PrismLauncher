@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "../lib/Icons";
 import { useStore } from "../lib/store";
 
@@ -78,6 +78,23 @@ export function PlayScreen({
   const [nonce, setNonce] = useState(0);
   // null = not measured yet; the client needs this for its SharedArrayBuffer paths
   const [isolated, setIsolated] = useState<boolean | null>(null);
+  // A worldgen datapack next to the client means vanilla terrain is available;
+  // without one the build starts new worlds flat.
+  const [hasWorldgenPack, setHasWorldgenPack] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/play/gendata-ext.zip", { method: "HEAD" })
+      .then((res) => {
+        if (!cancelled) setHasWorldgenPack(res.ok && !(res.headers.get("content-type") ?? "").includes("text/html"));
+      })
+      .catch(() => {
+        if (!cancelled) setHasWorldgenPack(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const url = useMemo(
     () => buildClientUrl({ mode, server, version, username, seed, proxy }),
@@ -172,6 +189,16 @@ export function PlayScreen({
             New tab
           </a>
         </div>
+        {mode === "singleplayer" && hasWorldgenPack === false && (
+          <div className="hstack small muted" style={{ marginTop: 8, gap: 6, alignItems: "flex-start" }}>
+            <Icon name="info" size={12} />
+            <span>
+              New worlds start as <strong>flat</strong> here: vanilla terrain needs Mojang's worldgen datapack, which this
+              deployment does not redistribute. Switch <em>World Type</em> in the client's world setup if you added one
+              (see <span className="mono">web/docs/PLAY.md</span>).
+            </span>
+          </div>
+        )}
         {launched && (
           <div className="hstack small muted" style={{ marginTop: 8, gap: 8, flexWrap: "wrap" }}>
             <Icon name="info" size={12} />

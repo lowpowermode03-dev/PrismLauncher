@@ -5,6 +5,7 @@
  *   node scripts/build-play-client.mjs                 # pinned, reproducible
  *   node scripts/build-play-client.mjs --ref main      # track a branch
  *   node scripts/build-play-client.mjs --insecure-tls  # behind a TLS-intercepting proxy
+ *   node scripts/build-play-client.mjs --worldgen-pack pack.zip  # real vanilla terrain
  *
  * Upstream is MIT (© 2020 PrismarineJS). See web/docs/PLAY.md and
  * web/public/play/NOTICE.md for the list of deliberate deviations.
@@ -67,20 +68,24 @@ async function main() {
   pnpm(["add", "-D", "tsx", "-w", "--ignore-scripts"], { cwd: workDir });
 
   // 3. generated data ----------------------------------------------------
-  // The vanilla worldgen datapack (and the optional gendata-ext bundle) are
-  // fetched from Mojang's CDN at build time. We do not redistribute them, so
-  // the build gets a placeholder; the client falls back to its built-in worldgen.
+  // The vanilla worldgen datapack is extracted from Mojang's client jar upstream
+  // and republished there. This repository does not redistribute game data, so
+  // unless a pack is supplied the build gets a valid *empty* archive and is told
+  // there is no worldgen data: new worlds then start flat instead of aborting
+  // during login ("missing worldgen/noise_settings minecraft:overworld").
   await mkdir(join(workDir, "generated"), { recursive: true });
   const worldgen = join(workDir, "generated", "mc-worldgen-data.zip");
-  if (!existsSync(worldgen)) {
-    await writeFile(
-      worldgen,
-      "Placeholder: the vanilla worldgen datapack is downloaded from Mojang upstream and is not redistributed here.\n",
-    );
+  const packPath = value("--worldgen-pack", null);
+  const hasWorldgen = Boolean(packPath && existsSync(packPath));
+  if (hasWorldgen) {
+    await copyFile(packPath, worldgen);
+    console.log(`using worldgen datapack ${packPath}`);
+  } else if (!existsSync(worldgen)) {
+    await writeFile(worldgen, Buffer.from("PK\x05\x06" + "\x00".repeat(18), "binary"));
   }
 
   pnpm(["run", "prepare-project"], { cwd: workDir });
-  pnpm(["run", "build"], { cwd: workDir });
+  pnpm(["run", "build"], { cwd: workDir, env: { ...env, WORLDGEN_DATA_AVAILABLE: hasWorldgen ? "true" : "false" } });
 
   const dist = join(workDir, "dist");
   if (!existsSync(join(dist, "index.html"))) throw new Error("build produced no dist/index.html");
