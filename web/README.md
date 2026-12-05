@@ -36,17 +36,38 @@ npm run java:html    # regenerate public/java/ (needs pygments; see below)
 | Backups | **Backup** exports every instance, account, setting and world to JSON; **Import** restores it (validated, never half-applied) |
 | Export instance | Real `.zip` with `instance.cfg`, `mmc-pack.json` and `mods/` manifests — importable by desktop Prism |
 | News, accounts, settings | Ported; Microsoft sign-in is delegated to the official page |
+| **Play** | **Play** screen: a complete MIT Minecraft client ([`zardoy/minecraft-web-client`](https://github.com/zardoy/minecraft-web-client), PrismarineJS) vendored into `public/play/` and embedded — 75 versions up to **26.3**, singleplayer worlds generated and saved in-browser. See [`docs/PLAY.md`](docs/PLAY.md) |
 | Launch | Pre-launch pipeline (metadata, libraries, memory + mod sanity checks) runs **in the browser** and ends at a code hand-off: the launcher's Java sources, converted to HTML |
 | Instance world rendering | **World** screen: Rust crate (`renderer/`) compiled to WebAssembly and drawn with `wgpu`/WebGPU — generated terrain, first-person camera, break/place. TS/WebGPU backend mirrors it so it runs before the wasm is built |
 | `tools/java_to_html.py` | Pygments conversion of `libraries/launcher/**.java` → self-contained HTML pages + index + manifest (see below) |
 
 ### The one honest limitation
 
-A browser tab cannot spawn a JVM, so "Launch" cannot actually start Minecraft.
-Instead the console resolves the version manifest, prints the real component
-list, the exact `-Xmx`/JVM flags, scans the installed mods for duplicates and
-memory traps, and then tells you to export to desktop. Everything it prints is
-derived from the instance — no canned log lines.
+A browser tab cannot spawn a JVM, so the Prism **Launch** button cannot start a
+Java instance. Instead the console resolves the version manifest, prints the
+real component list, the exact `-Xmx`/JVM flags, scans the installed mods for
+duplicates and memory traps, and then tells you to export to desktop. Everything
+it prints is derived from the instance — no canned log lines.
+
+Clicking **Play in browser** on any instance is different: that path does run the
+game, using the vendored web client rather than the JVM. Java mods do not load
+there (it is a protocol-level client, not a Forge/Fabric runtime) — the client's
+own world/resource-pack/chat features are listed in [`docs/PLAY.md`](docs/PLAY.md).
+
+## Playing Minecraft here
+
+`public/play/` holds a prebuilt copy of the MIT `minecraft-web-client`, so there
+is nothing to compile to try it:
+
+```bash
+npm run dev        # then open http://localhost:4173/#/play
+```
+
+It also accepts deep links — `#/play?server=play.example.net&version=26.3` — and
+every instance has a **Play in browser** button that opens the client on that
+instance's Minecraft version. Rebuilding the bundle (upstream commit, flags, the
+deliberate deviations from their release) is documented in
+[`docs/PLAY.md`](docs/PLAY.md); it is a generated artefact, never edit it by hand.
 
 ## Launcher sources, converted to HTML
 
@@ -200,6 +221,9 @@ wizard, and theme switching.
 seed, terrain limits, sea level, face culling, break/place round-trips, raycast
 hits/misses, and the camera matrices landing in WebGPU's 0..1 clip space.
 `test/worldscreen.test.tsx` checks the screen's honest WebGPU-unavailable state.
+`test/play.test.tsx` covers the client launch URL (singleplayer vs server, seed,
+username, version), the embed itself, deep-link parsing and the empty-address
+guard. 81 tests across 9 files in total.
 
 ```bash
 npm run dev     # terminal 1

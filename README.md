@@ -61,8 +61,12 @@ The translation effort for Prism Launcher is hosted on [Weblate](https://hosted.
 
 `web/` is a browser port of the launcher — instance management, Modrinth browsing, the converted
 launcher sources, zip export, and a Rust + wgpu (WebGPU) world preview compiled to WebAssembly.
-It is self-contained and additive: it does not modify the Qt/C++ launcher. See
-[`web/README.md`](web/README.md) for the feature list, the renderer, and how to run it.
+It also **plays the game in the tab**: `#/play` embeds a complete Minecraft client (75 versions up to
+26.3, singleplayer worlds saved in-browser) built from the MIT
+[`zardoy/minecraft-web-client`](https://github.com/zardoy/minecraft-web-client) — see
+[`web/docs/PLAY.md`](web/docs/PLAY.md). The whole port is self-contained and additive: it does not
+modify the Qt/C++ launcher. See [`web/README.md`](web/README.md) for the feature list, the renderer,
+and how to run it.
 
 ## Building
 

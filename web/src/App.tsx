@@ -4,6 +4,7 @@ import { InstancesScreen } from "./screens/InstancesScreen";
 import { InstanceScreen } from "./screens/InstanceScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
 import { WorldScreen } from "./screens/WorldScreen";
+import { PlayScreen } from "./screens/PlayScreen";
 import { NewsScreen } from "./screens/NewsScreen";
 import { AccountsScreen } from "./screens/AccountsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
@@ -68,6 +69,8 @@ export function App() {
         return { title: state.instances.find((i) => i.id === route.instanceId)?.name ?? "Instance", sub: "Instance details" };
       case "browse":
         return { title: "Browse", sub: "Modrinth catalogue" };
+      case "play":
+        return { title: "Play", sub: "Minecraft in the browser (web client)" };
       case "world":
         return { title: "World", sub: "WebGPU world preview (Rust/wgpu)" };
       case "news":
@@ -137,6 +140,7 @@ export function App() {
                 navigate({ route: "browse", browseType: type });
               }}
               onPreviewWorld={(seed) => navigate({ route: "world", worldSeed: seed })}
+              onPlayBrowser={(mcVersion) => navigate({ route: "play", playVersion: mcVersion })}
             />
           )}
           {route.route === "browse" && (
@@ -147,6 +151,9 @@ export function App() {
               openInstall={(pack) => setWizard({ pack })}
               onOpenInstance={(id) => openInstance(id)}
             />
+          )}
+          {route.route === "play" && (
+            <PlayScreen key={`${route.playServer ?? ""}|${route.playVersion ?? ""}`} initialServer={route.playServer} initialVersion={route.playVersion} />
           )}
           {route.route === "world" && <WorldScreen seed={route.worldSeed} />}
           {route.route === "news" && <NewsScreen />}

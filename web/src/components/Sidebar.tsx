@@ -6,6 +6,7 @@ import type { Route } from "../lib/routes";
 const NAV: { route: Route; label: string; icon: IconName }[] = [
   { route: "instances", label: "Instances", icon: "instances" },
   { route: "browse", label: "Browse", icon: "browse" },
+  { route: "play", label: "Play", icon: "play" },
   { route: "world", label: "World", icon: "gamepad" },
   { route: "news", label: "News", icon: "news" },
   { route: "accounts", label: "Accounts", icon: "accounts" },
@@ -29,7 +30,7 @@ export function Sidebar({
         <span className="ver">WEB</span>
       </div>
 
-      {NAV.slice(0, 2).map((item) => (
+      {NAV.slice(0, 3).map((item) => (
         <button
           key={item.route}
           className="nav-item"
@@ -53,7 +54,7 @@ export function Sidebar({
       </button>
 
       <div className="nav-section">Community</div>
-      {NAV.slice(3, 5).map((item) => (
+      {NAV.slice(4, 6).map((item) => (
         <button key={item.route} className="nav-item" data-active={route === item.route} onClick={() => onNavigate(item.route)}>
           <Icon name={item.icon} size={17} />
           <span>{item.label}</span>

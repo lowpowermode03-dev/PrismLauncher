@@ -39,6 +39,7 @@ export function InstanceScreen({
   onBack,
   onBrowse,
   onPreviewWorld,
+  onPlayBrowser,
 }: {
   instanceId: string;
   launch: LaunchController;
@@ -46,6 +47,7 @@ export function InstanceScreen({
   onBack: () => void;
   onBrowse: (type: string, mc: string) => void;
   onPreviewWorld: (seed: number) => void;
+  onPlayBrowser: (mcVersion: string) => void;
 }) {
   const { state, dispatch, pushToast } = useStore();
   const instance = state.instances.find((i) => i.id === instanceId);
@@ -145,6 +147,14 @@ export function InstanceScreen({
               >
                 <Icon name={running ? "refresh" : "play"} size={16} className={running ? "spin" : undefined} />
                 {running ? "Launching…" : "Launch"}
+              </button>
+              <button
+                className="btn"
+                data-size="lg"
+                onClick={() => onPlayBrowser(instance.mcVersion)}
+                title={`Open this instance's version (${instance.mcVersion}) in the browser client`}
+              >
+                <Icon name="cloud" size={15} /> Play in browser
               </button>
               <button className="btn" data-size="lg" onClick={() => onBrowse("mod", instance.mcVersion)}>
                 <Icon name="download" size={15} />
