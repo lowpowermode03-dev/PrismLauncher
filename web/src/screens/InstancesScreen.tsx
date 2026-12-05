@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Icon } from "../lib/Icons";
 import { useStore } from "../lib/store";
 import { downloadInstance } from "../lib/exporter";
+import { downloadBackup } from "../lib/backup";
+import { hydrateImportedState } from "../lib/importer";
 import { InstanceCard } from "../components/InstanceCard";
 import { ConfirmDialog, EmptyState } from "../components/Ui";
 import type { LaunchController } from "../lib/launch";
@@ -20,6 +22,7 @@ export function InstancesScreen({
   const [group, setGroup] = useState<string>("all");
   const [sort, setSort] = useState<"recent" | "name" | "created">("recent");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const groups = useMemo(() => {
     const map = new Map<string, number>();
@@ -60,6 +63,48 @@ export function InstancesScreen({
           </p>
         </div>
         <div className="grow" />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          style={{ display: "none" }}
+          aria-label="Import backup"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            try {
+              const parsed = hydrateImportedState(JSON.parse(await file.text()));
+              if (!parsed) {
+                pushToast({ tone: "warn", title: "Not a Prism Web backup", detail: "Expected a JSON file with an instances array." });
+                return;
+              }
+              dispatch({ type: "import-state", state: parsed });
+              pushToast({
+                tone: "ok",
+                title: "Backup imported",
+                detail: `${parsed.instances.length} instances · ${parsed.accounts.length} accounts restored.`,
+              });
+            } catch {
+              pushToast({ tone: "warn", title: "Could not read that file", detail: "It is not valid JSON." });
+            }
+          }}
+        />
+        <button className="btn" onClick={() => fileRef.current?.click()} title="Import a Prism Web JSON backup">
+          <Icon name="upload" size={14} />
+          Import
+        </button>
+        <button
+          className="btn"
+          onClick={() => {
+            downloadBackup(state);
+            pushToast({ tone: "ok", title: "Backup saved", detail: "Instances, accounts and settings exported as JSON." });
+          }}
+          title="Export every instance, account and setting"
+        >
+          <Icon name="download" size={14} />
+          Backup
+        </button>
         <button
           className="btn"
           onClick={() => {

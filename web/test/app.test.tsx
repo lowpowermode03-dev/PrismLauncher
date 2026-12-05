@@ -120,4 +120,31 @@ describe("Prism Web", () => {
       expect(document.documentElement.dataset.theme).toBe(before === "light" ? "dark" : "light"),
     );
   });
+
+  it("lists instance worlds and deep-links one into the browser preview", async () => {
+    const { user } = mount();
+    await user.click(await screen.findByText("Fabulously Optimized"));
+    await user.click(await screen.findByRole("button", { name: /Worlds/ }));
+    expect(await screen.findByText("Survival island")).toBeTruthy();
+    expect(screen.getByText(/seed 99201733/)).toBeTruthy();
+
+    await user.click(screen.getAllByRole("button", { name: /Preview/ })[0]);
+    await waitFor(() => expect(location.hash).toContain("seed="));
+    expect(await screen.findByText(/Rust \+ wgpu renderer over WebGPU/)).toBeTruthy();
+    expect(screen.getByText(/seed 99201733/)).toBeTruthy();
+  });
+
+  it("shows the instance check for a modded instance", async () => {
+    const { user } = mount();
+    await user.click(await screen.findByText("Create: Above and Beyond"));
+    await user.click(await screen.findByRole("button", { name: /Mods/ }));
+    expect(await screen.findByText("Instance check")).toBeTruthy();
+  });
+
+  it("exports a backup file from the instances toolbar", async () => {
+    const { user } = mount();
+    expect(await screen.findByRole("button", { name: /Backup/ })).toBeTruthy();
+    // jsdom has no object URLs; the click must not throw.
+    await user.click(screen.getByRole("button", { name: /Backup/ }));
+  });
 });

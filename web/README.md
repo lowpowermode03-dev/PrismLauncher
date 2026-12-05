@@ -30,6 +30,9 @@ npm run java:html    # regenerate public/java/ (needs pygments; see below)
 | Instance settings (memory, JVM args, notes) | Editable, persisted, mirrored into `instance.cfg` on export |
 | Modrinth browse (mods, packs, resources, shaders) | Search with version/loader facets, project detail, version picker, install into a matching instance |
 | Enable/disable/remove content | Per-file toggles and removal, size accounting |
+| Instance worlds (`saves/`) | **Worlds** tab: seeded saves with name, seed, size, game mode; create/rename/delete, and one click to generate that seed in the browser preview |
+| Instance health ("why won't it launch") | **Instance check** on the Mods tab: loader mismatches, mods that do not list your Minecraft version, missing Fabric API, duplicate jars, tight memory |
+| Backups | **Backup** exports every instance, account, setting and world to JSON; **Import** restores it (validated, never half-applied) |
 | Export instance | Real `.zip` with `instance.cfg`, `mmc-pack.json` and `mods/` manifests — importable by desktop Prism |
 | News, accounts, settings | Ported; Microsoft sign-in is delegated to the official page |
 | Launch | Pre-launch pipeline (metadata, libraries, memory + mod sanity checks) runs **in the browser** and ends at a code hand-off: the launcher's Java sources, converted to HTML |
@@ -140,6 +143,17 @@ Why an API layer instead of calling Modrinth from the browser?
 `/api/*` routes: `health`, `minecraft/versions`, `loaders?flavour=&mc=`,
 `catalog?type=&q=&mc=&loader=&sort=`, `catalog/versions?project=`,
 `catalog/project?project=`, `news`.
+
+## Continuous integration
+
+`.github/workflows/web.yml` runs on anything that touches `web/`:
+
+- **Type-check, test, build** — `npx tsc --noEmit`, the pure test files, `npm run build`, then the
+  integration tests against the built `server.mjs`, and a check that `dist/java/` still has the
+  converted launcher pages.
+- **Rust renderer** — `cargo test` on the host (world gen, meshing, physics, picking), `cargo check`
+  for `wasm32-unknown-unknown`, and a real `wasm-pack build`. That job is what keeps
+  `web/renderer` compiling; this repo does not commit its output.
 
 ## Deployment
 

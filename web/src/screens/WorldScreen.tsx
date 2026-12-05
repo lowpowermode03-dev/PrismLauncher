@@ -18,10 +18,11 @@ import { clearWorldSave, loadWorldSave, savedSeeds, saveWorld } from "../lib/wor
 const HOTBAR = BUILDABLE;
 const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
 
-export function WorldScreen({ seed: seedProp = WORLD_SEED }: { seed?: number }) {
+export function WorldScreen({ seed: seedProp }: { seed?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<RendererHandle | null>(null);
-  const [seed, setSeed] = useState(seedProp);
+  const initialSeed = seedProp ?? WORLD_SEED;
+  const [seed, setSeed] = useState(initialSeed);
   const [generation, setGeneration] = useState(0); // bump to rebuild the world
   const [status, setStatus] = useState<"loading" | "ready" | "unsupported" | "error">("loading");
   const [error, setError] = useState<string>("");
@@ -29,7 +30,7 @@ export function WorldScreen({ seed: seedProp = WORLD_SEED }: { seed?: number }) 
   const [selected, setSelected] = useState<number>(GRASS);
   const [locked, setLocked] = useState(false);
   const [hud, setHud] = useState(true);
-  const [seedInput, setSeedInput] = useState(String(seedProp));
+  const [seedInput, setSeedInput] = useState(String(initialSeed));
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [flash, setFlash] = useState<string>("");
 
@@ -40,6 +41,16 @@ export function WorldScreen({ seed: seedProp = WORLD_SEED }: { seed?: number }) 
   const dirty = useRef(false);
 
   const supported = useMemo(webgpuSupported, []);
+
+  // A deep link (#/world?seed=…) re-targets an already mounted screen.
+  useEffect(() => {
+    if (seedProp !== undefined && seedProp !== seed) {
+      setSeed(seedProp);
+      setSeedInput(String(seedProp));
+      setGeneration((g) => g + 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seedProp]);
   const priorSave = useMemo(() => (supported ? loadWorldSave(seed) : null), [seed, supported]);
   const otherSeeds = useMemo(() => (supported ? savedSeeds() : []), [supported, savedAt]);
 

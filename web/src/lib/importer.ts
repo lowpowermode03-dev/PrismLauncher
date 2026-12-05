@@ -30,6 +30,20 @@ export function hydrateImportedState(raw: unknown): AppState | null {
       mods: Array.isArray(i.mods) ? i.mods : [],
       resourcePacks: Array.isArray(i.resourcePacks) ? i.resourcePacks : [],
       shaderPacks: Array.isArray(i.shaderPacks) ? i.shaderPacks : [],
+      worlds: Array.isArray(i.worlds)
+        ? i.worlds.filter((w) => w && typeof w.name === "string").map((w) => ({
+            id: typeof w.id === "string" ? w.id : `world-${Math.random().toString(36).slice(2, 10)}`,
+            name: w.name,
+            seed: Number.isFinite(w.seed) ? Number(w.seed) : 0,
+            sizeBytes: Number.isFinite(w.sizeBytes) ? Number(w.sizeBytes) : 0,
+            gameMode: (w.gameMode === "creative" || w.gameMode === "hardcore" ? w.gameMode : "survival") as
+              | "survival"
+              | "creative"
+              | "hardcore",
+            lastPlayed: typeof w.lastPlayed === "string" ? w.lastPlayed : null,
+            previewable: w.previewable !== false,
+          }))
+        : [],
     }));
 
   const accounts = (Array.isArray(s.accounts) ? s.accounts : []).filter(

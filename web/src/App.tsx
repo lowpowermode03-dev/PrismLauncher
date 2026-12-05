@@ -136,6 +136,7 @@ export function App() {
                 setBrowseSeed({ type, mc });
                 navigate({ route: "browse", browseType: type });
               }}
+              onPreviewWorld={(seed) => navigate({ route: "world", worldSeed: seed })}
             />
           )}
           {route.route === "browse" && (
@@ -147,7 +148,7 @@ export function App() {
               onOpenInstance={(id) => openInstance(id)}
             />
           )}
-          {route.route === "world" && <WorldScreen />}
+          {route.route === "world" && <WorldScreen seed={route.worldSeed} />}
           {route.route === "news" && <NewsScreen />}
           {route.route === "accounts" && <AccountsScreen />}
           {route.route === "settings" && <SettingsScreen onAbout={() => setAbout(true)} />}

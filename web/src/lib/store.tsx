@@ -17,6 +17,7 @@ import type {
   InstalledResource,
   Instance,
   LoaderFlavour,
+  SavedWorld,
   Settings,
   ThemeMode,
 } from "./types";
@@ -52,6 +53,7 @@ function seedInstances(): Instance[] {
     mods: [],
     resourcePacks: [],
     shaderPacks: [],
+    worlds: [],
     ...partial,
   });
 
@@ -91,7 +93,17 @@ function seedInstances(): Instance[] {
     makeResource({ projectId: "sh-bsl", title: "BSL Shaders", versionNumber: "8.5.1", kind: "shader", accent: "#5cb8f2", days: 5, sizeKb: 2600 }),
   ];
 
+  createInstance.worlds = [
+    makeWorld("Above and Beyond", 4821993041, 68, "survival", 6),
+    makeWorld("Creative flat test", 1337, 4, "creative", 24),
+  ];
+  fabric.worlds = [
+    makeWorld("Survival island", 99201733, 122, "survival", 2),
+    makeWorld("Shader showcase", 1337, 9, "creative", 31),
+  ];
+
   const vanilla = base({ name: "Vanilla 1.21.8", mcVersion: "1.21.8", group: "Vanilla" });
+  vanilla.worlds = [makeWorld("New world", 20250812, 12, "survival", 6)];
   vanilla.memoryMb = 2048;
   vanilla.playTimeSeconds = 60 * 24 + 900;
   vanilla.lastPlayed = new Date(now - 1000 * 60 * 60 * 24 * 6).toISOString();
@@ -104,6 +116,7 @@ function seedInstances(): Instance[] {
   modded.memoryMb = 8192;
   modded.playTimeSeconds = 60 * 60 * 7 + 60 * 44;
   modded.lastPlayed = new Date(now - 1000 * 60 * 60 * 24 * 11).toISOString();
+  modded.worlds = [makeWorld("ATM10 world", 771204, 341, "survival", 11)];
   modded.mods = [
     makeResource({ projectId: "P3R8sXtD", title: "Just Enough Items", versionNumber: "19.21.0", kind: "mod", accent: "#d9a34f", days: 30, sizeKb: 980 }),
     makeResource({ projectId: "9s6osm5g", title: "Cloth Config API", versionNumber: "15.0.140", kind: "mod", accent: "#5cc2a8", days: 30, sizeKb: 660 }),
@@ -136,6 +149,24 @@ function makeResource(opts: {
     iconSeed: opts.title.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase(),
     installedAt: new Date(Date.now() - opts.days * 864e5).toISOString(),
     kind: opts.kind,
+  };
+}
+
+function makeWorld(
+  name: string,
+  seed: number,
+  megabytes: number,
+  gameMode: SavedWorld["gameMode"],
+  daysAgo: number,
+): SavedWorld {
+  return {
+    id: uid("world"),
+    name,
+    seed,
+    sizeBytes: megabytes * 1024 * 1024,
+    gameMode,
+    lastPlayed: new Date(Date.now() - daysAgo * 864e5).toISOString(),
+    previewable: true,
   };
 }
 
@@ -176,6 +207,7 @@ function hydrate(raw: unknown): AppState | null {
       mods: Array.isArray(i.mods) ? i.mods : [],
       resourcePacks: Array.isArray(i.resourcePacks) ? i.resourcePacks : [],
       shaderPacks: Array.isArray(i.shaderPacks) ? i.shaderPacks : [],
+      worlds: Array.isArray(i.worlds) ? i.worlds : [],
     })),
     accounts: Array.isArray(s.accounts) && s.accounts.length ? s.accounts : seedAccounts(),
     settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}) },
@@ -191,6 +223,10 @@ type Action =
   | { type: "remove-resource"; instanceId: string; resourceId: string }
   | { type: "toggle-resource"; instanceId: string; resourceId: string }
   | { type: "play-instance"; id: string; seconds: number }
+  | { type: "add-world"; instanceId: string; world: SavedWorld }
+  | { type: "update-world"; instanceId: string; worldId: string; patch: Partial<SavedWorld> }
+  | { type: "remove-world"; instanceId: string; worldId: string }
+  | { type: "import-state"; state: AppState }
   | { type: "set-settings"; patch: Partial<Settings> }
   | { type: "add-account"; account: Account }
   | { type: "activate-account"; id: string }
@@ -227,6 +263,7 @@ function reducer(state: AppState, action: Action): AppState {
         mods: src.mods.map((m) => ({ ...m, id: uid("res") })),
         resourcePacks: src.resourcePacks.map((m) => ({ ...m, id: uid("res") })),
         shaderPacks: src.shaderPacks.map((m) => ({ ...m, id: uid("res") })),
+        worlds: src.worlds.map((w) => ({ ...w, id: uid("world") })),
       };
       return { ...state, instances: [copy, ...state.instances] };
     }
@@ -276,6 +313,34 @@ function reducer(state: AppState, action: Action): AppState {
             : i,
         ),
       };
+    case "add-world":
+      return {
+        ...state,
+        instances: state.instances.map((i) =>
+          i.id === action.instanceId ? { ...i, worlds: [action.world, ...i.worlds] } : i,
+        ),
+      };
+    case "update-world":
+      return {
+        ...state,
+        instances: state.instances.map((i) =>
+          i.id === action.instanceId
+            ? {
+                ...i,
+                worlds: i.worlds.map((w) => (w.id === action.worldId ? { ...w, ...action.patch } : w)),
+              }
+            : i,
+        ),
+      };
+    case "remove-world":
+      return {
+        ...state,
+        instances: state.instances.map((i) =>
+          i.id === action.instanceId ? { ...i, worlds: i.worlds.filter((w) => w.id !== action.worldId) } : i,
+        ),
+      };
+    case "import-state":
+      return action.state;
     case "set-settings":
       return { ...state, settings: { ...state.settings, ...action.patch } };
     case "add-account":
@@ -432,6 +497,18 @@ export function instanceFromCatalog(opts: {
     mods: [],
     resourcePacks: [],
     shaderPacks: [],
+    // Every instance starts with one world, the way the desktop launcher does.
+    worlds: [
+      {
+        id: uid("world"),
+        name: "New world",
+        seed: Math.floor(Math.random() * 1_000_000_000),
+        sizeBytes: 0,
+        gameMode: "survival",
+        lastPlayed: null,
+        previewable: true,
+      },
+    ],
   };
 }
 
@@ -456,6 +533,8 @@ export function resourceFromVersion(
     installedAt: new Date().toISOString(),
     kind,
     downloadUrl: file?.url,
+    mcVersions: version.gameVersions,
+    loaders: version.loaders,
   };
 }
 

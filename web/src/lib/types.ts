@@ -16,6 +16,21 @@ export interface InstalledResource {
   installedAt: string;
   kind: CatalogType;
   downloadUrl?: string;
+  /** Catalogue metadata kept for compatibility checks. */
+  mcVersions?: string[];
+  loaders?: string[];
+}
+
+/** A save in an instance — the launcher's "Worlds" tab. */
+export interface SavedWorld {
+  id: string;
+  name: string;
+  seed: number;
+  sizeBytes: number;
+  gameMode: "survival" | "creative" | "hardcore";
+  lastPlayed: string | null;
+  /** Maps to the browser preview's seed. */
+  previewable: boolean;
 }
 
 export interface Instance {
@@ -36,6 +51,7 @@ export interface Instance {
   mods: InstalledResource[];
   resourcePacks: InstalledResource[];
   shaderPacks: InstalledResource[];
+  worlds: SavedWorld[];
 }
 
 export interface Account {

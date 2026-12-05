@@ -11,15 +11,18 @@ import {
 import { useStore } from "../lib/store";
 import { downloadInstance } from "../lib/exporter";
 import type { InstalledResource, Instance, LoaderFlavour } from "../lib/types";
+import type { SavedWorld } from "../lib/types";
+import { issueCounts, verifyInstance } from "../lib/verify";
 import { ConfirmDialog, EmptyState, Modal, Switch, Tile } from "../components/Ui";
 import { JavaSourceViewer } from "../components/JavaSourceViewer";
 import type { LaunchController } from "../lib/launch";
 import { phaseLabel } from "../lib/launch";
 
-type Tab = "overview" | "mods" | "resourcepacks" | "shaderpacks" | "console" | "settings";
+type Tab = "overview" | "worlds" | "mods" | "resourcepacks" | "shaderpacks" | "console" | "settings";
 
 const TAB_LABELS: Record<Tab, string> = {
   overview: "Overview",
+  worlds: "Worlds",
   mods: "Mods",
   resourcepacks: "Resource packs",
   shaderpacks: "Shader packs",
@@ -33,12 +36,14 @@ export function InstanceScreen({
   initialTab,
   onBack,
   onBrowse,
+  onPreviewWorld,
 }: {
   instanceId: string;
   launch: LaunchController;
   initialTab?: Tab;
   onBack: () => void;
   onBrowse: (type: string, mc: string) => void;
+  onPreviewWorld: (seed: number) => void;
 }) {
   const { state, dispatch, pushToast } = useStore();
   const instance = state.instances.find((i) => i.id === instanceId);
@@ -173,9 +178,10 @@ export function InstanceScreen({
       </div>
 
       <div className="tabs">
-        {(["overview", "mods", "resourcepacks", "shaderpacks", "console", "settings"] as Tab[]).map((t) => (
+        {(["overview", "worlds", "mods", "resourcepacks", "shaderpacks", "console", "settings"] as Tab[]).map((t) => (
           <button key={t} className="tab" data-active={tab === t} onClick={() => setTab(t)}>
             {TAB_LABELS[t]}
+            {t === "worlds" && <span className="count">{instance.worlds.length}</span>}
             {t === "mods" && <span className="count">{instance.mods.length}</span>}
             {t === "resourcepacks" && instance.resourcePacks.length > 0 && (
               <span className="count">{instance.resourcePacks.length}</span>
@@ -197,6 +203,18 @@ export function InstanceScreen({
             setTab("console");
             sourcesRequested.current = true;
           }}
+        />
+      )}
+
+      {tab === "worlds" && (
+        <WorldsTab
+          instance={instance}
+          onPreview={onPreviewWorld}
+          onAdd={(world) => dispatch({ type: "add-world", instanceId: instance.id, world })}
+          onRename={(id, name) =>
+            dispatch({ type: "update-world", instanceId: instance.id, worldId: id, patch: { name } })
+          }
+          onDelete={(id) => dispatch({ type: "remove-world", instanceId: instance.id, worldId: id })}
         />
       )}
 
@@ -430,6 +448,7 @@ function ResourceTab({
   onBrowse: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const issues = useMemo(() => (kind === "mods" ? verifyInstance(instance) : []), [instance, kind]);
   const list: InstalledResource[] = instance[COLLECTION[kind]];
   const filtered = useMemo(
     () => list.filter((r) => !query || `${r.title} ${r.filename}`.toLowerCase().includes(query.toLowerCase())),
@@ -438,6 +457,7 @@ function ResourceTab({
 
   return (
     <div>
+      {kind === "mods" && <IssueList issues={issues} />}
       <div className="hstack" style={{ marginBottom: 12, gap: 8, flexWrap: "wrap" }}>
         <div className="search" style={{ flex: 1, maxWidth: 300 }}>
           <Icon name="search" size={14} />
@@ -488,6 +508,171 @@ function ResourceTab({
               </span>
               <div className="actions">
                 <button className="icon-btn" onClick={() => onRemove(r)} aria-label={`Remove ${r.title}`} title="Remove">
+                  <Icon name="trash" size={15} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IssueList({ issues }: { issues: ReturnType<typeof verifyInstance> }) {
+  const counts = issueCounts(issues);
+  return (
+    <div className="panel" style={{ padding: "10px 12px", marginBottom: 12 }}>
+      <div className="hstack" style={{ gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
+        <Icon name="info" size={14} />
+        <b style={{ fontSize: 13 }}>Instance check</b>
+        {counts.errors > 0 && (
+          <span className="badge" data-tone="warn">
+            {counts.errors} error{counts.errors === 1 ? "" : "s"}
+          </span>
+        )}
+        {counts.warnings > 0 && <span className="badge">{counts.warnings} warning{counts.warnings === 1 ? "" : "s"}</span>}
+        {counts.info > 0 && <span className="badge">{counts.info} note{counts.info === 1 ? "" : "s"}</span>}
+      </div>
+      <div className="vstack" style={{ gap: 6 }}>
+        {issues.length === 0 && (
+          <div className="small muted">
+            No problems found: loaders, Minecraft versions, known dependencies, memory and duplicate files all check out.
+          </div>
+        )}
+        {issues.slice(0, 5).map((issue) => (
+          <div key={`${issue.level}:${issue.title}`} className="small" style={{ lineHeight: 1.5 }}>
+            <b style={{ color: issue.level === "error" ? "var(--danger, #e05c5c)" : undefined }}>{issue.title}</b>
+            <span className="muted"> — {issue.detail}</span>
+          </div>
+        ))}
+        {issues.length > 5 && <span className="small muted">…and {issues.length - 5} more.</span>}
+      </div>
+    </div>
+  );
+}
+
+function WorldsTab({
+  instance,
+  onPreview,
+  onAdd,
+  onRename,
+  onDelete,
+}: {
+  instance: Instance;
+  onPreview: (seed: number) => void;
+  onAdd: (world: SavedWorld) => void;
+  onRename: (id: string, name: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [newSeed, setNewSeed] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+
+  const add = (seedText?: string) => {
+    const parsed = Number(seedText || newSeed);
+    const seed = Number.isFinite(parsed) && seedText !== "" ? Math.trunc(parsed) : Math.floor(Math.random() * 1_000_000_000);
+    onAdd({
+      id: `world-${Math.random().toString(36).slice(2, 10)}`,
+      name: `World ${instance.worlds.length + 1}`,
+      seed,
+      sizeBytes: 0,
+      gameMode: "survival",
+      lastPlayed: null,
+      previewable: true,
+    });
+    setNewSeed("");
+  };
+
+  return (
+    <div>
+      <div className="hstack" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+        <input
+          className="input"
+          style={{ maxWidth: 160 }}
+          placeholder="Seed (optional)"
+          value={newSeed}
+          onChange={(e) => setNewSeed(e.target.value.replace(/[^0-9-]/g, ""))}
+          aria-label="New world seed"
+        />
+        <button className="btn" data-variant="primary" onClick={() => add()}>
+          <Icon name="plus" size={14} />
+          New world
+        </button>
+        <div className="grow" />
+        <span className="badge">{instance.worlds.length} worlds</span>
+        <span className="badge">
+          {bytes(instance.worlds.reduce((n, w) => n + w.sizeBytes, 0))}
+        </span>
+      </div>
+
+      {instance.worlds.length === 0 ? (
+        <EmptyState
+          icon="instances"
+          title="No worlds yet"
+          body="Create one here. Saves live in the instance's saves/ folder on desktop — here they are metadata, and the browser preview can generate the terrain from the seed."
+          action={
+            <button className="btn" onClick={() => add()} style={{ marginTop: 4 }}>
+              <Icon name="plus" size={14} />
+              New world
+            </button>
+          }
+        />
+      ) : (
+        <div className="res-list">
+          {instance.worlds.map((w) => (
+            <div key={w.id} className="res-row">
+              <Tile label={w.name.slice(0, 2).toUpperCase()} accent={instance.accent} size="sm" />
+              <div className="body">
+                {editing === w.id ? (
+                  <input
+                    className="input"
+                    autoFocus
+                    value={draft}
+                    aria-label={`Rename ${w.name}`}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onBlur={() => {
+                      if (draft.trim()) onRename(w.id, draft.trim());
+                      setEditing(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        if (draft.trim()) onRename(w.id, draft.trim());
+                        setEditing(null);
+                      }
+                      if (e.key === "Escape") setEditing(null);
+                    }}
+                  />
+                ) : (
+                  <div className="name">{w.name}</div>
+                )}
+                <div className="file">
+                  seed {w.seed} · {w.gameMode} · last played {w.lastPlayed ? relativeTime(w.lastPlayed) : "never"}
+                </div>
+              </div>
+              <span className="badge small">{bytes(w.sizeBytes)}</span>
+              <div className="actions">
+                <button
+                  className="btn"
+                  data-size="sm"
+                  onClick={() => onPreview(w.seed)}
+                  title={`Preview seed ${w.seed} in the browser`}
+                >
+                  <Icon name="gamepad" size={13} />
+                  Preview
+                </button>
+                <button
+                  className="icon-btn"
+                  aria-label={`Rename ${w.name}`}
+                  title="Rename"
+                  onClick={() => {
+                    setEditing(w.id);
+                    setDraft(w.name);
+                  }}
+                >
+                  <Icon name="pencil" size={15} />
+                </button>
+                <button className="icon-btn" aria-label={`Delete ${w.name}`} title="Delete" onClick={() => onDelete(w.id)}>
                   <Icon name="trash" size={15} />
                 </button>
               </div>
