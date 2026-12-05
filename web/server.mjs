@@ -28,6 +28,12 @@ const MIME = {
   ".woff2": "font/woff2",
   ".ico": "image/x-icon",
   ".map": "application/json",
+  // Files the vendored web client in public/play needs.
+  ".wasm": "application/wasm",
+  ".ttf": "font/ttf",
+  ".webmanifest": "application/manifest+json",
+  ".gamedata": "application/octet-stream",
+  ".zip": "application/zip",
 };
 
 const api = catalogApi();
@@ -41,7 +47,12 @@ const server = createServer(async (req, res) => {
       if (filePath.startsWith(DIST) === false) filePath = join(DIST, "index.html");
 
       let info = await stat(filePath).catch(() => null);
-      if (!info || info.isDirectory()) {
+      if (info?.isDirectory()) {
+        // /play/ must serve the client's own index, not the launcher SPA.
+        filePath = join(filePath, "index.html");
+        info = await stat(filePath).catch(() => null);
+      }
+      if (!info) {
         filePath = join(DIST, "index.html");
         info = await stat(filePath).catch(() => null);
       }
@@ -61,6 +72,14 @@ const server = createServer(async (req, res) => {
         "Cache-Control",
         ext === ".html" ? "no-cache" : "public, max-age=31536000, immutable",
       );
+      // Cross-origin isolation only for the embedded game client: it uses
+      // SharedArrayBuffer, while the launcher itself must keep loading
+      // cross-origin Modrinth images.
+      if (url.pathname.startsWith("/play/")) {
+        res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+        res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+      }
       res.end(body);
     } catch (err) {
       res.statusCode = 500;
