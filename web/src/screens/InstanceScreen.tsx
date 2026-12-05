@@ -12,7 +12,9 @@ import { useStore } from "../lib/store";
 import { downloadInstance } from "../lib/exporter";
 import type { InstalledResource, Instance, LoaderFlavour } from "../lib/types";
 import type { SavedWorld } from "../lib/types";
-import { issueCounts, verifyInstance } from "../lib/verify";
+import { incompatibleResources, issueCounts, verifyInstance } from "../lib/verify";
+import { fetchLoaderVersions, fetchMinecraftVersions } from "../lib/api";
+import type { LoaderVersion } from "../lib/types";
 import { ConfirmDialog, EmptyState, Modal, Switch, Tile } from "../components/Ui";
 import { JavaSourceViewer } from "../components/JavaSourceViewer";
 import type { LaunchController } from "../lib/launch";
@@ -832,6 +834,7 @@ function SettingsTab({
   onDelete: () => void;
 }) {
   const [name, setName] = useState(instance.name);
+  const [editingVersion, setEditingVersion] = useState(false);
 
   return (
     <div className="settings-grid">
@@ -891,24 +894,26 @@ function SettingsTab({
 
       <div className="panel" style={{ padding: 16 }}>
         <div className="section-title">Minecraft</div>
-        <div className="field" style={{ marginBottom: 12 }}>
-          <label>Game version</label>
-          <input className="input" value={instance.mcVersion} disabled />
-          <span className="hint">Changing the game version requires re-resolving the loader; create a new instance instead.</span>
-        </div>
-        <div className="field">
-          <label>Mod loader</label>
-          <select
-            className="select"
-            value={instance.loader}
-            onChange={(e) => onUpdate({ loader: e.target.value as LoaderFlavour, loaderVersion: null })}
-          >
-            {(["vanilla", "fabric", "quilt", "forge", "neoforge"] as LoaderFlavour[]).map((l) => (
-              <option key={l} value={l}>
-                {LOADER_LABELS[l]}
-              </option>
-            ))}
-          </select>
+        <div className="vstack" style={{ gap: 8 }}>
+          <Row label="Game version" value={<span className="mono">{instance.mcVersion}</span>} />
+          <Row
+            label="Mod loader"
+            value={
+              <span>
+                {LOADER_LABELS[instance.loader]}
+                {instance.loaderVersion ? <span className="mono muted"> {instance.loaderVersion}</span> : null}
+              </span>
+            }
+          />
+          <div className="hstack" style={{ gap: 8, marginTop: 4 }}>
+            <button className="btn" data-size="sm" onClick={() => setEditingVersion(true)}>
+              <Icon name="pencil" size={13} />
+              Change version…
+            </button>
+          </div>
+          <span className="hint">
+            Changing the version re-resolves the loader and shows which mods no longer match before anything is saved.
+          </span>
         </div>
       </div>
 
@@ -924,6 +929,160 @@ function SettingsTab({
           Delete instance
         </button>
       </div>
+
+      {editingVersion && (
+        <VersionEditor
+          instance={instance}
+          onClose={() => setEditingVersion(false)}
+          onApply={(patch) => {
+            onUpdate(patch);
+            setEditingVersion(false);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** Change the Minecraft version / loader, showing the damage first. */
+function VersionEditor({
+  instance,
+  onClose,
+  onApply,
+}: {
+  instance: Instance;
+  onClose: () => void;
+  onApply: (patch: Partial<Instance>) => void;
+}) {
+  const [mcVersion, setMcVersion] = useState(instance.mcVersion);
+  const [loader, setLoader] = useState<LoaderFlavour>(instance.loader);
+  const [loaderVersion, setLoaderVersion] = useState<string | null>(instance.loaderVersion);
+  const [versions, setVersions] = useState<string[]>([]);
+  const [loaders, setLoaders] = useState<LoaderVersion[]>([]);
+  const [source, setSource] = useState<string>("");
+
+  useEffect(() => {
+    let alive = true;
+    fetchMinecraftVersions()
+      .then((res) => {
+        if (!alive) return;
+        setVersions(res.versions.map((v) => v.id));
+        setSource(res.source === "live" ? "live manifest" : "offline snapshot");
+      })
+      .catch(() => alive && setVersions([instance.mcVersion]));
+    return () => {
+      alive = false;
+    };
+  }, [instance.mcVersion]);
+
+  useEffect(() => {
+    let alive = true;
+    if (loader === "vanilla") {
+      setLoaders([]);
+      setLoaderVersion(null);
+      return;
+    }
+    fetchLoaderVersions(loader, mcVersion)
+      .then((res) => {
+        if (!alive) return;
+        setLoaders(res.loaders);
+        const keep = res.loaders.find((l) => l.version === loaderVersion);
+        setLoaderVersion(keep?.version ?? res.loaders.find((l) => l.stable)?.version ?? res.loaders[0]?.version ?? null);
+      })
+      .catch(() => alive && setLoaders([]));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loader, mcVersion]);
+
+  const impact = useMemo(() => incompatibleResources(instance, { mcVersion, loader }), [instance, mcVersion, loader]);
+  const dirty = mcVersion !== instance.mcVersion || loader !== instance.loader;
+
+  return (
+    <Modal onClose={onClose} title="Change Minecraft version">
+      <div className="vstack" style={{ gap: 12, minWidth: "min(460px, 80vw)" }}>
+        <div className="field">
+          <label>Game version</label>
+          <select className="select" value={mcVersion} onChange={(e) => setMcVersion(e.target.value)} aria-label="Game version">
+            {(versions.includes(instance.mcVersion) ? versions : [instance.mcVersion, ...versions]).map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
+          {source && <span className="hint">Version list from the {source}.</span>}
+        </div>
+
+        <div className="field">
+          <label>Mod loader</label>
+          <select
+            className="select"
+            value={loader}
+            onChange={(e) => setLoader(e.target.value as LoaderFlavour)}
+            aria-label="Loader"
+          >
+            {(["vanilla", "fabric", "quilt", "forge", "neoforge"] as LoaderFlavour[]).map((l) => (
+              <option key={l} value={l}>
+                {LOADER_LABELS[l]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {loader !== "vanilla" && loaders.length > 0 && (
+          <div className="field">
+            <label>Loader version</label>
+            <select
+              className="select"
+              value={loaderVersion ?? ""}
+              onChange={(e) => setLoaderVersion(e.target.value || null)}
+              aria-label="Loader version"
+            >
+              {loaders.map((l) => (
+                <option key={l.version} value={l.version}>
+                  {l.version}
+                  {l.stable ? " (stable)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className="panel" style={{ padding: 12 }}>
+          <b style={{ fontSize: 13 }}>
+            {impact.length === 0 ? "No compatibility problems" : `${impact.length} mod${impact.length === 1 ? "" : "s"} would no longer match`}
+          </b>
+          <div className="small muted" style={{ marginTop: 4, lineHeight: 1.55 }}>
+            {impact.length === 0
+              ? "Every installed mod lists this version and loader. Nothing will be removed."
+              : `${impact.slice(0, 6).map((m) => m.title).join(", ")}${impact.length > 6 ? "…" : ""}. They stay installed and disabled — compatible builds can be installed from Browse.`}
+          </div>
+        </div>
+
+        <div className="hstack" style={{ gap: 8, justifyContent: "flex-end" }}>
+          <button className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="btn"
+            data-variant="primary"
+            disabled={!dirty}
+            onClick={() =>
+              onApply({
+                mcVersion,
+                loader,
+                loaderVersion,
+                // Incompatible mods stay on disk but stop loading, which is what
+                // the desktop launcher does when you retarget an instance.
+                mods: instance.mods.map((m) => (impact.includes(m) ? { ...m, enabled: false } : m)),
+              })
+            }
+          >
+            {dirty ? "Apply and disable incompatible mods" : "Nothing to change"}
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }

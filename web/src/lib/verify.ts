@@ -123,6 +123,25 @@ export function verifyInstance(instance: Instance): Issue[] {
   return issues;
 }
 
+/**
+ * What would break if the instance moved to a different version/loader: the
+ * mods whose declared loaders or Minecraft versions no longer match.
+ */
+export function incompatibleResources(
+  instance: Instance,
+  next: { mcVersion: string; loader: Instance["loader"] },
+): InstalledResource[] {
+  const allowed = LOADER_ALIASES[next.loader] ?? [];
+  return instance.mods.filter((mod) => {
+    const loaderOk =
+      next.loader === "vanilla"
+        ? false
+        : !mod.loaders?.length || mod.loaders.some((l) => allowed.includes(l.toLowerCase()));
+    const versionOk = !mod.mcVersions?.length || mod.mcVersions.includes(next.mcVersion);
+    return next.loader === "vanilla" || !loaderOk || !versionOk;
+  });
+}
+
 export function issueCounts(issues: Issue[]): { errors: number; warnings: number; info: number } {
   return {
     errors: issues.filter((i) => i.level === "error").length,

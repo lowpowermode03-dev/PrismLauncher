@@ -147,4 +147,19 @@ describe("Prism Web", () => {
     // jsdom has no object URLs; the click must not throw.
     await user.click(screen.getByRole("button", { name: /Backup/ }));
   });
+
+  it("retargets an instance's version through the editor", async () => {
+    const { user } = mount();
+    await user.click(await screen.findByText("Vanilla 1.21.8"));
+    const tabs = await screen.findByRole("tablist").catch(() => null);
+    const settingsTab = tabs
+      ? within(tabs).getByRole("button", { name: /Settings/ })
+      : screen.getAllByRole("button", { name: /^Settings$/ }).at(-1)!;
+    await user.click(settingsTab);
+    await user.click(await screen.findByRole("button", { name: /Change version/ }));
+    expect(await screen.findByText("Change Minecraft version")).toBeTruthy();
+    expect(await screen.findByText(/No compatibility problems|would no longer match/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Cancel/ }));
+    await waitFor(() => expect(screen.queryByText("Change Minecraft version")).toBeNull());
+  });
 });

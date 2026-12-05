@@ -32,6 +32,7 @@ npm run java:html    # regenerate public/java/ (needs pygments; see below)
 | Enable/disable/remove content | Per-file toggles and removal, size accounting |
 | Instance worlds (`saves/`) | **Worlds** tab: seeded saves with name, seed, size, game mode; create/rename/delete, and one click to generate that seed in the browser preview |
 | Instance health ("why won't it launch") | **Instance check** on the Mods tab: loader mismatches, mods that do not list your Minecraft version, missing Fabric API, duplicate jars, tight memory |
+| Retarget an instance | **Change version…** in instance settings: pick a new Minecraft version and loader (resolved live), see exactly which mods stop matching, then apply — incompatible mods are kept and disabled |
 | Backups | **Backup** exports every instance, account, setting and world to JSON; **Import** restores it (validated, never half-applied) |
 | Export instance | Real `.zip` with `instance.cfg`, `mmc-pack.json` and `mods/` manifests — importable by desktop Prism |
 | News, accounts, settings | Ported; Microsoft sign-in is delegated to the official page |

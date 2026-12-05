@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issueCounts, verifyInstance } from "../src/lib/verify";
+import { incompatibleResources, issueCounts, verifyInstance } from "../src/lib/verify";
 import type { Instance, InstalledResource } from "../src/lib/types";
 
 function resource(partial: Partial<InstalledResource> & { title: string }): InstalledResource {
@@ -138,5 +138,25 @@ describe("instance verification", () => {
       }),
     );
     expect(issues.filter((i) => i.level !== "info")).toEqual([]);
+  });
+});
+
+describe("version changes", () => {
+  it("lists the mods a retarget would strand, and nothing when compatible", () => {
+    const mods = [
+      resource({ title: "Fabric mod", loaders: ["fabric"], mcVersions: ["1.21.8"] }),
+      resource({ title: "Forge mod", loaders: ["forge"], mcVersions: ["1.18.2"] }),
+      resource({ title: "Unlabelled mod" }),
+    ];
+    const inst = instance({ mcVersion: "1.21.8", loader: "fabric", mods });
+
+    const same = incompatibleResources(inst, { mcVersion: "1.21.8", loader: "fabric" });
+    expect(same.map((m) => m.title)).toEqual(["Forge mod"]);
+
+    const forge = incompatibleResources(inst, { mcVersion: "1.18.2", loader: "forge" });
+    expect(forge.map((m) => m.title)).toEqual(["Fabric mod"]);
+
+    const vanilla = incompatibleResources(inst, { mcVersion: "1.21.8", loader: "vanilla" });
+    expect(vanilla).toHaveLength(3);
   });
 });
