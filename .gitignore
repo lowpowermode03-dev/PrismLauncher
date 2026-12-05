@@ -62,3 +62,8 @@ flatbuild
 
 # Snap
 *.snap
+
+# Web port (Prism Web)
+node_modules/
+dist/
+web/.vite/

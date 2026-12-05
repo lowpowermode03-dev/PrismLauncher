@@ -1,0 +1,668 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "../lib/Icons";
+import {
+  LOADER_COLORS,
+  LOADER_LABELS,
+  bytes,
+  memoryLabel,
+  playTime,
+  relativeTime,
+} from "../lib/format";
+import { useStore } from "../lib/store";
+import { downloadInstance } from "../lib/exporter";
+import type { InstalledResource, Instance, LoaderFlavour } from "../lib/types";
+import { ConfirmDialog, EmptyState, Modal, Switch, Tile } from "../components/Ui";
+import type { LaunchController } from "../lib/launch";
+import { phaseLabel } from "../lib/launch";
+
+type Tab = "overview" | "mods" | "resourcepacks" | "shaderpacks" | "console" | "settings";
+
+const TAB_LABELS: Record<Tab, string> = {
+  overview: "Overview",
+  mods: "Mods",
+  resourcepacks: "Resource packs",
+  shaderpacks: "Shader packs",
+  console: "Console",
+  settings: "Settings",
+};
+
+export function InstanceScreen({
+  instanceId,
+  launch,
+  initialTab,
+  onBack,
+  onBrowse,
+}: {
+  instanceId: string;
+  launch: LaunchController;
+  initialTab?: Tab;
+  onBack: () => void;
+  onBrowse: (type: string, mc: string) => void;
+}) {
+  const { state, dispatch, pushToast } = useStore();
+  const instance = state.instances.find((i) => i.id === instanceId);
+  const [tab, setTab] = useState<Tab>(initialTab ?? "overview");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [resToRemove, setResToRemove] = useState<InstalledResource | null>(null);
+
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
+
+  if (!instance) {
+    return (
+      <div className="content-inner">
+        <EmptyState
+          icon="instances"
+          title="Instance not found"
+          body="It may have been deleted in another tab."
+          action={
+            <button className="btn" onClick={onBack}>
+              Back to instances
+            </button>
+          }
+        />
+      </div>
+    );
+  }
+
+  const running = launch.isRunning(instance.id);
+  const stateForLaunch = launch.states[instance.id];
+  const logs = launch.logs[instance.id] ?? [];
+
+  const update = (patch: Partial<Instance>) => dispatch({ type: "update-instance", id: instance.id, patch });
+
+  const removeNow = (resource: InstalledResource) => {
+    dispatch({ type: "remove-resource", instanceId: instance.id, resourceId: resource.id });
+    pushToast({ tone: "warn", title: "Removed", detail: resource.title });
+    setResToRemove(null);
+  };
+
+  return (
+    <div className="content-inner">
+      <button className="btn" data-variant="ghost" data-size="sm" onClick={onBack} style={{ marginBottom: 10 }}>
+        <Icon name="chevron-left" size={14} />
+        All instances
+      </button>
+
+      <div className="detail-hero" style={{ ["--tile-accent" as string]: instance.accent }}>
+        <div className="inner">
+          <Tile
+            label={instance.name.slice(0, 2).toUpperCase()}
+            accent={instance.accent}
+            size="xl"
+          />
+          <div className="info">
+            <h2>{instance.name}</h2>
+            <div className="tags">
+              <span className="badge" data-tone="accent">
+                <Icon name="gamepad" size={11} />
+                Minecraft {instance.mcVersion}
+              </span>
+              <span className="badge">
+                <span className="dot" style={{ background: LOADER_COLORS[instance.loader] }} />
+                {LOADER_LABELS[instance.loader]}
+                {instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}
+              </span>
+              <span className="badge">
+                <Icon name="folder" size={11} />
+                {instance.group}
+              </span>
+              {running && (
+                <span className="badge" data-tone="ok">
+                  <span className="dot" />
+                  {phaseLabel(stateForLaunch?.phase ?? "preparing")}
+                </span>
+              )}
+            </div>
+            {stateForLaunch && (
+              <div style={{ marginTop: 12, maxWidth: 420 }}>
+                <div className="hstack small muted" style={{ justifyContent: "space-between", marginBottom: 5 }}>
+                  <span>{stateForLaunch.step}</span>
+                  <span className="mono">{stateForLaunch.progress}%</span>
+                </div>
+                <div className="progress-line">
+                  <span style={{ width: `${stateForLaunch.progress}%`, background: "var(--ok)" }} />
+                </div>
+              </div>
+            )}
+            <div className="actions">
+              <button
+                className="btn"
+                data-variant="primary"
+                data-size="lg"
+                onClick={() => launch.launch(instance.id)}
+                disabled={running}
+              >
+                <Icon name={running ? "refresh" : "play"} size={16} className={running ? "spin" : undefined} />
+                {running ? "Launching…" : "Launch"}
+              </button>
+              <button className="btn" data-size="lg" onClick={() => onBrowse("mod", instance.mcVersion)}>
+                <Icon name="download" size={15} />
+                Add content
+              </button>
+              <button className="btn" data-size="lg" data-variant="ghost" onClick={() => setTab("settings")}>
+                <Icon name="settings" size={15} />
+                Settings
+              </button>
+              <button
+                className="btn"
+                data-size="lg"
+                data-variant="ghost"
+                onClick={async () => {
+                  await downloadInstance(instance);
+                  pushToast({ tone: "ok", title: "Export ready", detail: "Prism-compatible .zip downloaded." });
+                }}
+              >
+                <Icon name="download" size={15} />
+                Export
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="stat-row">
+        <Stat icon="clock" label="Last played" value={instance.lastPlayed ? relativeTime(instance.lastPlayed) : "Never"} />
+        <Stat icon="gamepad" label="Play time" value={playTime(instance.playTimeSeconds)} />
+        <Stat icon="memory" label="Memory" value={memoryLabel(instance.memoryMb)} />
+        <Stat icon="box" label="Mods" value={`${instance.mods.length} (${instance.mods.filter((m) => m.enabled).length} on)`} />
+        <Stat icon="layer" label="Packs" value={`${instance.resourcePacks.length + instance.shaderPacks.length}`} />
+      </div>
+
+      <div className="tabs">
+        {(["overview", "mods", "resourcepacks", "shaderpacks", "console", "settings"] as Tab[]).map((t) => (
+          <button key={t} className="tab" data-active={tab === t} onClick={() => setTab(t)}>
+            {TAB_LABELS[t]}
+            {t === "mods" && <span className="count">{instance.mods.length}</span>}
+            {t === "resourcepacks" && instance.resourcePacks.length > 0 && (
+              <span className="count">{instance.resourcePacks.length}</span>
+            )}
+            {t === "shaderpacks" && instance.shaderPacks.length > 0 && (
+              <span className="count">{instance.shaderPacks.length}</span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" && (
+        <OverviewTab
+          instance={instance}
+          onUpdate={update}
+          onBrowse={onBrowse}
+          onOpenConsole={() => setTab("console")}
+        />
+      )}
+
+      {(tab === "mods" || tab === "resourcepacks" || tab === "shaderpacks") && (
+        <ResourceTab
+          instance={instance}
+          kind={tab}
+          onToggle={(r) => dispatch({ type: "toggle-resource", instanceId: instance.id, resourceId: r.id })}
+          onRemove={(r) => (state.settings.confirmDeletes ? setResToRemove(r) : removeNow(r))}
+          onBrowse={() =>
+            onBrowse(tab === "mods" ? "mod" : tab === "resourcepacks" ? "resourcepack" : "shader", instance.mcVersion)
+          }
+        />
+      )}
+
+      {tab === "console" && (
+        <ConsoleTab instance={instance} launch={launch} logs={logs} running={running} />
+      )}
+
+      {tab === "settings" && (
+        <SettingsTab
+          instance={instance}
+          onUpdate={update}
+          onDelete={() => {
+            if (state.settings.confirmDeletes) {
+              setConfirmDelete(true);
+            } else {
+              dispatch({ type: "delete-instance", id: instance.id });
+              pushToast({ tone: "warn", title: "Instance deleted", detail: instance.name });
+              onBack();
+            }
+          }}
+        />
+      )}
+
+      {confirmDelete && (
+        <ConfirmDialog
+          title="Delete this instance?"
+          body={`“${instance.name}” will be removed from this browser, along with ${instance.mods.length} mods and ${
+            instance.resourcePacks.length + instance.shaderPacks.length
+          } packs. Export first if you want to keep it.`}
+          confirmLabel="Delete instance"
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={() => {
+            dispatch({ type: "delete-instance", id: instance.id });
+            pushToast({ tone: "warn", title: "Instance deleted", detail: instance.name });
+            onBack();
+          }}
+        />
+      )}
+
+      {resToRemove && (
+        <ConfirmDialog
+          title="Remove file?"
+          body={`${resToRemove.title} ${resToRemove.versionNumber} will be deleted from ${instance.name}.`}
+          confirmLabel="Remove"
+          onCancel={() => setResToRemove(null)}
+          onConfirm={() => {
+            removeNow(resToRemove);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Stat({ icon, label, value }: { icon: Parameters<typeof Icon>[0]["name"]; label: string; value: string }) {
+  return (
+    <div className="stat-cell">
+      <span className="ico">
+        <Icon name={icon} size={17} />
+      </span>
+      <div>
+        <div className="label">{label}</div>
+        <div className="value">{value}</div>
+      </div>
+    </div>
+  );
+}
+
+function OverviewTab({
+  instance,
+  onUpdate,
+  onBrowse,
+  onOpenConsole,
+}: {
+  instance: Instance;
+  onUpdate: (patch: Partial<Instance>) => void;
+  onBrowse: (type: string, mc: string) => void;
+  onOpenConsole: () => void;
+}) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 16 }} className="overview-grid">
+      <div className="panel" style={{ padding: 16 }}>
+        <div className="section-title">About this instance</div>
+        <textarea
+          className="textarea"
+          value={instance.notes}
+          placeholder="Notes, version pins, config reminders…"
+          onChange={(e) => onUpdate({ notes: e.target.value })}
+          rows={4}
+        />
+        <div className="hstack small muted" style={{ marginTop: 8, gap: 6 }}>
+          <Icon name="info" size={12} />
+          Saved automatically as you type.
+        </div>
+
+        <div className="section-title" style={{ marginTop: 20 }}>
+          Quick facts
+        </div>
+        <div className="vstack" style={{ gap: 0 }}>
+          <Row label="Created" value={new Date(instance.createdAt).toLocaleDateString()} />
+          <Row label="Game version" value={instance.mcVersion} />
+          <Row label="Loader" value={`${LOADER_LABELS[instance.loader]}${instance.loaderVersion ? ` ${instance.loaderVersion}` : ""}`} />
+          <Row label="Instance id" value={<span className="mono small">{instance.id}</span>} />
+          <Row
+            label="Disk usage"
+            value={bytes(
+              [...instance.mods, ...instance.resourcePacks, ...instance.shaderPacks].reduce((n, r) => n + r.size, 0),
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="vstack" style={{ gap: 16 }}>
+        <div className="panel" style={{ padding: 16 }}>
+          <div className="section-title">Top content</div>
+          {instance.mods.length === 0 && instance.shaderPacks.length === 0 ? (
+            <div className="small muted" style={{ lineHeight: 1.55 }}>
+              No content installed yet. Browse Modrinth to add optimisation mods, shaders or a full modpack.
+            </div>
+          ) : (
+            <div className="vstack" style={{ gap: 7 }}>
+              {[...instance.mods, ...instance.shaderPacks].slice(0, 5).map((r) => (
+                <div key={r.id} className="hstack" style={{ gap: 9 }}>
+                  <Tile label={r.iconSeed ?? r.title.slice(0, 2)} image={r.iconUrl || undefined} accent={r.accent ?? "#8a6ee8"} size="sm" />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="small truncate" style={{ fontWeight: 620 }}>
+                      {r.title}
+                    </div>
+                    <div className="small muted truncate">{r.versionNumber}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <button className="btn" style={{ marginTop: 12, width: "100%" }} onClick={() => onBrowse("mod", instance.mcVersion)}>
+            <Icon name="browse" size={14} />
+            Browse content
+          </button>
+        </div>
+
+        <div className="panel" style={{ padding: 16 }}>
+          <div className="section-title">Latest run</div>
+          <div className="small muted" style={{ lineHeight: 1.55 }}>
+            {instance.lastPlayed
+              ? `Pre-launch pipeline last ran ${relativeTime(instance.lastPlayed)}.`
+              : "This instance has never been launched."}
+          </div>
+          <button className="btn" style={{ marginTop: 10, width: "100%" }} onClick={onOpenConsole}>
+            <Icon name="terminal" size={14} />
+            Open console
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="hstack" style={{ justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid var(--border)", gap: 12 }}>
+      <span className="small muted">{label}</span>
+      <span className="small" style={{ textAlign: "right" }}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+type ResourceKind = "mods" | "resourcepacks" | "shaderpacks";
+
+const COLLECTION: Record<ResourceKind, "mods" | "resourcePacks" | "shaderPacks"> = {
+  mods: "mods",
+  resourcepacks: "resourcePacks",
+  shaderpacks: "shaderPacks",
+};
+
+function ResourceTab({
+  instance,
+  kind,
+  onToggle,
+  onRemove,
+  onBrowse,
+}: {
+  instance: Instance;
+  kind: ResourceKind;
+  onToggle: (r: InstalledResource) => void;
+  onRemove: (r: InstalledResource) => void;
+  onBrowse: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const list: InstalledResource[] = instance[COLLECTION[kind]];
+  const filtered = useMemo(
+    () => list.filter((r) => !query || `${r.title} ${r.filename}`.toLowerCase().includes(query.toLowerCase())),
+    [list, query],
+  );
+
+  return (
+    <div>
+      <div className="hstack" style={{ marginBottom: 12, gap: 8, flexWrap: "wrap" }}>
+        <div className="search" style={{ flex: 1, maxWidth: 300 }}>
+          <Icon name="search" size={14} />
+          <input className="input" placeholder={`Filter ${TAB_LABELS[kind].toLowerCase()}…`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <span className="badge">{list.filter((r) => r.enabled).length} enabled</span>
+        <span className="badge">{bytes(list.reduce((n, r) => n + r.size, 0))}</span>
+        <div className="grow" />
+        <button className="btn" data-variant="primary" onClick={onBrowse}>
+          <Icon name="plus" size={14} />
+          Add {kind === "mods" ? "mods" : kind === "resourcepacks" ? "resource pack" : "shader pack"}
+        </button>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={kind === "mods" ? "gamepad" : "layer"}
+          title={list.length ? "Nothing matches" : `No ${TAB_LABELS[kind].toLowerCase()} yet`}
+          body={
+            list.length
+              ? "Clear the filter to see everything again."
+              : kind === "mods"
+                ? `Search Modrinth for mods compatible with Minecraft ${instance.mcVersion} and ${LOADER_LABELS[instance.loader]}.`
+                : "Add packs from the Browse tab; they install into this instance."
+          }
+          action={
+            <button className="btn" onClick={onBrowse} style={{ marginTop: 4 }}>
+              <Icon name="browse" size={14} />
+              Browse
+            </button>
+          }
+        />
+      ) : (
+        <div className="res-list">
+          {filtered.map((r) => (
+            <div key={r.id} className="res-row" data-disabled={!r.enabled}>
+              <Switch on={r.enabled} onChange={() => onToggle(r)} label={`Enable ${r.title}`} />
+              <Tile label={r.iconSeed ?? r.title.slice(0, 2)} image={r.iconUrl || undefined} accent={r.accent ?? "#8a6ee8"} size="sm" />
+              <div className="body">
+                <div className="name">{r.title}</div>
+                <div className="file">{r.filename}</div>
+              </div>
+              <span className="badge" data-tone="accent">
+                {r.versionNumber}
+              </span>
+              <span className="small muted hide-sm" style={{ width: 62, textAlign: "right" }}>
+                {bytes(r.size)}
+              </span>
+              <div className="actions">
+                <button className="icon-btn" onClick={() => onRemove(r)} aria-label={`Remove ${r.title}`} title="Remove">
+                  <Icon name="trash" size={15} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ConsoleTab({
+  instance,
+  launch,
+  logs,
+  running,
+}: {
+  instance: Instance;
+  launch: LaunchController;
+  logs: { id: number; level: string; text: string }[];
+  running: boolean;
+}) {
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [logs.length]);
+
+  const color = (level: string) =>
+    level === "warn"
+      ? "var(--warn)"
+      : level === "error"
+        ? "var(--danger)"
+        : level === "ok"
+          ? "var(--ok)"
+          : level === "cmd"
+            ? "var(--accent)"
+            : "var(--text-soft)";
+
+  return (
+    <div>
+      <div className="hstack" style={{ marginBottom: 10, gap: 8 }}>
+        <button className="btn" data-variant="primary" onClick={() => launch.launch(instance.id)} disabled={running}>
+          <Icon name={running ? "refresh" : "play"} size={14} className={running ? "spin" : undefined} />
+          {running ? "Launching…" : "Run pre-launch"}
+        </button>
+        <button className="btn" onClick={() => launch.clearLogs(instance.id)} disabled={!logs.length}>
+          <Icon name="trash" size={14} />
+          Clear
+        </button>
+        <div className="grow" />
+        <span className="badge">
+          <Icon name="terminal" size={11} />
+          {logs.length} lines
+        </span>
+      </div>
+
+      <div
+        className="panel"
+        style={{
+          background: "#0d0c12",
+          borderColor: "#26232f",
+          padding: 0,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          className="hstack"
+          style={{ padding: "8px 12px", borderBottom: "1px solid #26232f", background: "#131118", gap: 8 }}
+        >
+          <span className="dot" style={{ background: "#f2685e" }} />
+          <span className="dot" style={{ background: "#f2b64b" }} />
+          <span className="dot" style={{ background: "#4bd6a3" }} />
+          <span className="small mono" style={{ marginLeft: 8, color: "#8b87a0" }}>
+            prism-web — {instance.name}
+          </span>
+          <div className="grow" />
+          <span className="small mono" style={{ color: "#8b87a0" }}>
+            {LOADER_LABELS[instance.loader]} · {instance.mcVersion}
+          </span>
+        </div>
+        <div
+          className="mono"
+          style={{ padding: "12px 14px", minHeight: 260, maxHeight: 420, overflow: "auto", fontSize: 12, lineHeight: 1.75 }}
+        >
+          {logs.length === 0 ? (
+            <span style={{ color: "#6c6880" }}>
+              Console is empty. Hit “Run pre-launch” to resolve libraries, verify mods and preview the launch command.
+            </span>
+          ) : (
+            logs.map((l) => (
+              <div key={l.id} style={{ color: color(l.level), whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                <span style={{ color: "#5a5668", marginRight: 8 }}>
+                  {l.level === "cmd" ? "$" : l.level === "warn" ? "!" : l.level === "ok" ? "✓" : "›"}
+                </span>
+                {l.text}
+              </div>
+            ))
+          )}
+          <div ref={endRef} />
+        </div>
+      </div>
+      <div className="hstack small muted" style={{ marginTop: 10, gap: 6 }}>
+        <Icon name="info" size={12} />
+        The web build runs Prism's metadata pipeline in the browser; actual game launch needs the desktop launcher (export the instance as .zip).
+      </div>
+    </div>
+  );
+}
+
+function SettingsTab({
+  instance,
+  onUpdate,
+  onDelete,
+}: {
+  instance: Instance;
+  onUpdate: (patch: Partial<Instance>) => void;
+  onDelete: () => void;
+}) {
+  const [name, setName] = useState(instance.name);
+
+  return (
+    <div className="settings-grid">
+      <div className="panel" style={{ padding: 16 }}>
+        <div className="section-title">General</div>
+        <div className="field" style={{ marginBottom: 12 }}>
+          <label>Name</label>
+          <input
+            className="input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => name.trim() && onUpdate({ name: name.trim() })}
+          />
+        </div>
+        <div className="field">
+          <label>Group</label>
+          <input className="input" value={instance.group} onChange={(e) => onUpdate({ group: e.target.value || "Default" })} />
+        </div>
+      </div>
+
+      <div className="panel" style={{ padding: 16 }}>
+        <div className="section-title">Java & memory</div>
+        <div className="field" style={{ marginBottom: 12 }}>
+          <div className="hstack">
+            <label className="grow" style={{ margin: 0 }}>
+              Max heap
+            </label>
+            <span className="badge" data-tone="accent">
+              {memoryLabel(instance.memoryMb)}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={512}
+            max={16384}
+            step={512}
+            value={instance.memoryMb}
+            onChange={(e) => onUpdate({ memoryMb: Number(e.target.value) })}
+            style={{ accentColor: "var(--accent)" }}
+          />
+          <span className="hint">
+            Prism recommends 2–4 GB for vanilla, 4–6 GB for large modpacks. Desktop launcher would pass{" "}
+            <span className="mono">-Xmx{instance.memoryMb}M</span>.
+          </span>
+        </div>
+        <div className="field">
+          <label>Extra JVM arguments</label>
+          <input
+            className="input mono"
+            style={{ fontSize: 12 }}
+            placeholder="-XX:+UseZGC -Dfoo=bar"
+            value={instance.javaArgs}
+            onChange={(e) => onUpdate({ javaArgs: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <div className="panel" style={{ padding: 16 }}>
+        <div className="section-title">Minecraft</div>
+        <div className="field" style={{ marginBottom: 12 }}>
+          <label>Game version</label>
+          <input className="input" value={instance.mcVersion} disabled />
+          <span className="hint">Changing the game version requires re-resolving the loader; create a new instance instead.</span>
+        </div>
+        <div className="field">
+          <label>Mod loader</label>
+          <select
+            className="select"
+            value={instance.loader}
+            onChange={(e) => onUpdate({ loader: e.target.value as LoaderFlavour, loaderVersion: null })}
+          >
+            {(["vanilla", "fabric", "quilt", "forge", "neoforge"] as LoaderFlavour[]).map((l) => (
+              <option key={l} value={l}>
+                {LOADER_LABELS[l]}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="panel" style={{ padding: 16, borderColor: "color-mix(in srgb, var(--danger) 32%, var(--border))" }}>
+        <div className="section-title" style={{ color: "var(--danger)" }}>
+          Danger zone
+        </div>
+        <p className="small muted" style={{ lineHeight: 1.55, marginBottom: 12 }}>
+          Deleting removes the instance, its mods and its packs from this browser.
+        </p>
+        <button className="btn" data-variant="danger" onClick={onDelete}>
+          <Icon name="trash" size={14} />
+          Delete instance
+        </button>
+      </div>
+    </div>
+  );
+}
