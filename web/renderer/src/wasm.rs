@@ -32,8 +32,6 @@ struct Session {
     renderer: Renderer,
     camera: Camera,
     world: World,
-    key_forward: f32,
-    key_strafe: f32,
 }
 
 thread_local! {
@@ -70,8 +68,6 @@ impl PrismRenderer {
                 renderer,
                 camera,
                 world,
-                key_forward: 0.0,
-                key_strafe: 0.0,
             })
         });
         Ok(PrismRenderer { id })
