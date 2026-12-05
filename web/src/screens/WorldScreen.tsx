@@ -27,6 +27,7 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
   const [hud, setHud] = useState(true);
   const held = useRef(new Set<string>());
   const mouse = useRef({ dx: 0, dy: 0, wheel: 0 });
+  const dragging = useRef(false);
 
   const supported = useMemo(webgpuSupported, []);
 
@@ -117,9 +118,17 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
     if (!canvas) return;
     const onLockChange = () => setLocked(document.pointerLockElement === canvas);
     const onMove = (e: MouseEvent) => {
-      if (document.pointerLockElement !== canvas) return;
+      // Pointer lock is the good path; drag-to-look is the fallback for
+      // sandboxed iframes where the browser refuses to lock the pointer.
+      if (document.pointerLockElement !== canvas && !dragging.current) return;
       mouse.current.dx += e.movementX;
       mouse.current.dy += e.movementY;
+    };
+    const onDown = () => {
+      dragging.current = true;
+    };
+    const onUp = () => {
+      dragging.current = false;
     };
     const onWheel = (e: WheelEvent) => {
       if (document.pointerLockElement !== canvas) return;
@@ -130,10 +139,14 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
     };
     document.addEventListener("pointerlockchange", onLockChange);
     document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+    canvas.addEventListener("mousedown", onDown);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       document.removeEventListener("pointerlockchange", onLockChange);
       document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      canvas.removeEventListener("mousedown", onDown);
       canvas.removeEventListener("wheel", onWheel);
     };
   }, [selected]);
@@ -165,6 +178,8 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
     };
     const onClick = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvasRef.current) return;
+      // Only act once the pointer is captured, so the "click to play" click
+      // does not also punch a hole in the ground.
       if (e.button === 0) rendererRef.current?.breakBlock();
       if (e.button === 2) rendererRef.current?.placeBlock(selected);
     };
@@ -241,6 +256,9 @@ export function WorldScreen({ seed = 1337 }: { seed?: number }) {
               <div style={{ fontSize: 13.5, fontWeight: 680 }}>Click to look around</div>
               <div className="small muted" style={{ marginTop: 4 }}>
                 WASD move · Space/Ctrl fly · Shift sprint · LMB break · RMB place · 1–6 / wheel block · Esc release
+              </div>
+              <div className="small muted" style={{ marginTop: 2, opacity: 0.7 }}>
+                No pointer lock here? Drag to look instead.
               </div>
             </div>
           </div>
