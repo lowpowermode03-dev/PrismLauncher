@@ -33,6 +33,7 @@ npm run java:html    # regenerate public/java/ (needs pygments; see below)
 | Export instance | Real `.zip` with `instance.cfg`, `mmc-pack.json` and `mods/` manifests — importable by desktop Prism |
 | News, accounts, settings | Ported; Microsoft sign-in is delegated to the official page |
 | Launch | Pre-launch pipeline (metadata, libraries, memory + mod sanity checks) runs **in the browser** and ends at a code hand-off: the launcher's Java sources, converted to HTML |
+| Instance world rendering | **World** screen: Rust crate (`renderer/`) compiled to WebAssembly and drawn with `wgpu`/WebGPU — generated terrain, first-person camera, break/place. TS/WebGPU backend mirrors it so it runs before the wasm is built |
 | `tools/java_to_html.py` | Pygments conversion of `libraries/launcher/**.java` → self-contained HTML pages + index + manifest (see below) |
 
 ### The one honest limitation
@@ -69,6 +70,37 @@ In the app, **Instance → Console → “Run launcher code”** opens the conve
 sources in a sandboxed iframe at the JVM hand-off; Settings links to the full
 index. Regenerate whenever `libraries/launcher` changes — the test suite fails
 if the manifest and pages drift apart.
+
+## World renderer (Rust → wasm + WebGPU)
+
+The **World** screen renders the port's instance world with a Rust crate
+(`web/renderer`) through `wgpu`'s WebGPU backend. It is a *world preview*, not
+Minecraft: generated terrain, day-lit faces, break/place and a camera — no
+mobs, survival, redstone or networking, and it cannot load instance mods
+(those are JVM bytecode).
+
+| Piece | Where |
+| --- | --- |
+| World gen, chunk meshing, palette | `renderer/src/mesh.rs` (Rust) and `src/lib/world.ts` (mirror) |
+| Camera, voxel DDA picking | `renderer/src/lib.rs`, `src/lib/world.ts` |
+| wgpu surface/pipeline/WGSL | `renderer/src/render.rs` |
+| `wasm-bindgen` API | `renderer/src/wasm.rs` |
+| WebGPU fallback + backend switch | `src/lib/renderer.ts` |
+| Screen | `src/screens/WorldScreen.tsx` (`#/world`) |
+
+```bash
+# optional: build the Rust renderer (needs rustup + wasm-pack)
+rustup target add wasm32-unknown-unknown
+npm run wasm:build     # → public/wasm/, picked up automatically
+npm run wasm:test      # cargo test: world gen, meshing, camera, picking
+
+# without a Rust toolchain the app uses src/lib/renderer.ts, same constants
+```
+
+Controls: click to capture the mouse, **WASD** move, **Space/Ctrl** fly,
+**Shift** sprint, **LMB** break, **RMB** place, **1–6**/wheel pick a block,
+**H** toggles the HUD, **Esc** releases. Browsers need WebGPU (Chrome/Edge 113+);
+without it the screen says so plainly instead of drawing a fake canvas.
 
 ## Architecture
 
@@ -144,6 +176,11 @@ adapter sketch.
 and exercises: seeded library + loader metadata, filtering/groups, the launch
 pipeline log, catalogue install into a matching instance, the new-instance
 wizard, and theme switching.
+
+`test/world.test.ts` covers the renderer core without a GPU: determinism per
+seed, terrain limits, sea level, face culling, break/place round-trips, raycast
+hits/misses, and the camera matrices landing in WebGPU's 0..1 clip space.
+`test/worldscreen.test.tsx` checks the screen's honest WebGPU-unavailable state.
 
 ```bash
 npm run dev     # terminal 1

@@ -3,6 +3,7 @@ import { Sidebar } from "./components/Sidebar";
 import { InstancesScreen } from "./screens/InstancesScreen";
 import { InstanceScreen } from "./screens/InstanceScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
+import { WorldScreen } from "./screens/WorldScreen";
 import { NewsScreen } from "./screens/NewsScreen";
 import { AccountsScreen } from "./screens/AccountsScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
@@ -67,6 +68,8 @@ export function App() {
         return { title: state.instances.find((i) => i.id === route.instanceId)?.name ?? "Instance", sub: "Instance details" };
       case "browse":
         return { title: "Browse", sub: "Modrinth catalogue" };
+      case "world":
+        return { title: "World", sub: "WebGPU world preview (Rust/wgpu)" };
       case "news":
         return { title: "News", sub: "From the Prism Launcher team" };
       case "accounts":
@@ -144,6 +147,7 @@ export function App() {
               onOpenInstance={(id) => openInstance(id)}
             />
           )}
+          {route.route === "world" && <WorldScreen />}
           {route.route === "news" && <NewsScreen />}
           {route.route === "accounts" && <AccountsScreen />}
           {route.route === "settings" && <SettingsScreen onAbout={() => setAbout(true)} />}
@@ -196,6 +200,8 @@ export function App() {
             <Fact tone="ok" title="Loader metadata" body="Version manifest and Fabric/Quilt/Forge/NeoForge build lists are fetched through the API layer, with a bundled snapshot when offline." />
             <Fact tone="ok" title="Portable export" body="Every instance exports as a Prism-compatible .zip (instance.cfg, mmc-pack.json, mods/) that desktop Prism can import." />
             <Fact tone="warn" title="Launch pipeline" body="The console runs metadata resolution, memory and mod sanity checks for real, then stops at the JVM hand-off: browsers cannot start Java. Export and import to desktop to actually play." />
+            <Fact tone="ok" title="World preview (Rust + WebGPU)" body="web/renderer is a Rust crate using wgpu (WebGPU in the browser, Metal/Vulkan natively later): deterministic voxel world gen, chunk meshing, first-person camera and a voxel DDA block picker. A TypeScript/WebGPU backend mirrors it so the preview runs today; `npm run wasm:build` compiles the Rust one and the app picks it up automatically." />
+            <Fact tone="warn" title="Not Minecraft" body="The preview has generated terrain, break/place and a camera. No mobs, survival, redstone, or network play — and it cannot load your instance's mods, because those are JVM bytecode." />
             <Fact tone="ok" title="Launcher sources" body="The Java entry point (libraries/launcher) is converted to syntax-highlighted HTML by tools/java_to_html.py with Pygments, and is browsable from the console's hand-off — the closest a browser gets to running the game." />
             <Fact tone="warn" title="Accounts" body="Microsoft sign-in is delegated to the official page; no tokens are stored in the browser. Offline accounts get a deterministic UUID." />
           </div>

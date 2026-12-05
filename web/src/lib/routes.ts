@@ -1,5 +1,5 @@
 /** Hash-based routes so the app works from any static host without rewrites. */
-export type Route = "instances" | "instance" | "browse" | "news" | "accounts" | "settings";
+export type Route = "instances" | "instance" | "browse" | "world" | "news" | "accounts" | "settings";
 
 export interface RouteState {
   route: Route;
@@ -14,7 +14,7 @@ export function parseHash(hash: string): RouteState {
   const [path, query = ""] = clean.split("?");
   const params = new URLSearchParams(query);
   const [root, id] = path.split("/");
-  const route: Route = (["instances", "instance", "browse", "news", "accounts", "settings"] as Route[]).includes(
+  const route: Route = (["instances", "instance", "browse", "world", "news", "accounts", "settings"] as Route[]).includes(
     root as Route,
   )
     ? (root as Route)
